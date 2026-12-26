@@ -1,6 +1,6 @@
 # Product catalog with search
 
-Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.md`. Still open: the time spent in `DECISIONS.md`.
+Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.md`.
 
 ## What the assignment asks for
 
@@ -17,7 +17,7 @@ Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.m
 
 - **Don't overengineer.** Build only what the assignment asks for. List extras as left out in `DECISIONS.md`.
 - **Decide together.** For a meaningful new decision, give a few options with pros and cons and a recommendation, then wait for an answer.
-- **Transcript.** Add every prompt and response, verbatim and in order, to `ai-transcripts/session-NN.md`, with a new file per session. Never summarize or skip, and keep dead ends.
+- **Transcript.** Save each Claude Code session with `/export` as `ai-transcripts/session-NN-export.txt`. Keep all prompts and responses in order, including dead ends.
 - **Privacy.** The repo is public. Keep personal details, local paths and secrets out of every file, and mark removals in transcripts as `[removed: ...]`.
 - **Measure before claiming.** Back performance statements with a timing or a query plan.
 - Make small commits, one per finished piece of work, with its tests. Don't rewrite history.

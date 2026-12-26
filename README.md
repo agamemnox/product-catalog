@@ -13,9 +13,9 @@ You need Docker with Compose.
 docker compose up --build
 ```
 
-Open <http://localhost:8000>. The first start creates the tables and loads 108 sample products.
+Open <http://localhost:8000>. The first start creates the tables and loads 108 sample products. Later starts skip the sample data if the catalog already contains products.
 
-Run the tests while it's up:
+Run the tests in a second terminal while the app is running.
 
 ```
 docker compose exec web pytest
@@ -29,8 +29,8 @@ You need [uv](https://docs.astral.sh/uv/) and Postgres 14 or newer. To run only 
 uv sync
 uv run python manage.py migrate
 uv run python manage.py seed_products
-uv run python manage.py runserver
 uv run pytest
+uv run python manage.py runserver
 ```
 
 By default, Django connects to `localhost:5433` with `catalog` as the database, user and password, which matches the Compose file. For another Postgres, set `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. The user needs permission to create databases, because the tests create their own.
@@ -49,7 +49,7 @@ By default, Django connects to `localhost:5433` with `catalog` as the database, 
 
 To edit products at `/admin/`, first run `python manage.py createsuperuser` (with `uv run` or `docker compose exec web` in front).
 
-To try a large catalog, top it up with generated products. 500,000 took under a minute on a laptop:
+To try a larger catalog, add generated products until the total reaches 500,000. This took about a minute on my laptop.
 
 ```
 uv run python manage.py seed_products --count 500000

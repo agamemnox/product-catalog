@@ -2,42 +2,39 @@
 
 ## How I read the open requirements
 
-- **"Don't know its exact name":** people describe what they need, so a product matches if it contains *any* word, in any form (drill, drills). Products with the *most* matching words come first, then the best ranked. Common words ("the") don't count, and a repeated word counts once. The cost is that results further down can be only loosely related.
-- **Search by description:** the brief also mentions a name, so products have one. It's searched too, and counts for more.
-- **Filters:** one category at a time. A product must have *all* selected tags.
-- **No search text:** all products by name. Invalid input shows a message and no products.
+- **Search.** A product can match any query word in its name or description. I rank by the number of matching words, then by Postgres rank, giving the name more weight. This helps with vague queries, though later results can be less relevant.
+- **Words.** English stemming matches "drill" and "drills". I ignore common words and count repeated words once.
+- **Filters.** Users can choose one category and any number of tags. A product must have all selected tags.
+- **Empty search.** I show products by name and still apply filters. Invalid input shows an error and no results.
 
 ## Main choices
 
 | Choice | Rejected | Why |
 |---|---|---|
-| Postgres full-text search | `icontains`; Elasticsearch | One scans every row and can't rank; the other is a second service to keep in sync |
-| Stored search column, GIN index | Computing it at query time | Ranking 62,000 matches: 52 ms against 255 ms |
-| One `EXISTS` per tag | `GROUP BY / HAVING` | Two common tags: 3 ms against 447 ms |
-| Results capped at 1,000 | Exact counts, unlimited pages | Counting can stop early |
-| Server-rendered GET form | REST API and JavaScript | Less code, and every search is a link |
+| Postgres full-text search | `icontains`, Elasticsearch | Substring search scans rows. Elasticsearch adds a service to keep in sync. |
+| Stored search column, GIN index | Computing it at query time | Ranking 62,000 matches took 52 ms vs. 255 ms |
+| One `EXISTS` per tag | `GROUP BY / HAVING` | Two common tags took 3 ms vs. 447 ms |
+| Results capped at 1,000 | Exact counts, unlimited pages | I stop counting at 1,001 |
+| Server-rendered GET form | REST API and JavaScript | Every search has a shareable URL |
 
 ## At 500,000 products
 
-I loaded 500,000 generated products and timed full page responses on a laptop (Postgres 14, warm cache, median of 7): rare word **8 ms**, common word with 62,000 matches **80 ms**, word in almost every product **100 ms**, two common tags **10 ms**, two rare tags **30 ms**, search + category + two tags **110 ms**, no search **8 ms**. The slowest search I found, 30 common words, took **0.7 s**.
+I timed full pages on a laptop with 500,000 generated products (Postgres 14, warm cache, median of 7 runs). Browsing and a rare word each took **8 ms**. A common word with 62,000 matches took **80 ms** and a word in almost every product took **100 ms**. Filtering by two common tags took **10 ms** and two rare tags **30 ms**. Search with a category and two tags took **110 ms**. A 30-word query took **0.7 s**.
 
-The design stays the same. Queries use the indexes, except when a search matches over a third of the catalog and Postgres correctly reads the whole table. One kind of browsing is slow: a tag used only by the 3,000 products that come last by name took **1.9 s** (Postgres 17 in Docker), because Postgres expects tags to be spread evenly and walks the name index to find them. It's an extreme case, so I left it.
+I'd keep this design at that scale. One outlier took **1.9 s** on Postgres 17 in Docker. Only the last 3,000 products alphabetically had the requested tag, so Postgres walked almost the entire name index. I'd check tag distribution and ranking costs on real data before considering a separate search engine.
 
-The other cost to watch is ranking, which grows with the number of matches. If it became too slow, I'd rank only a limited set of matches, then consider a search engine. Real text is more varied than generated text, so I'd measure again with it.
+## Where I challenged the AI
 
-## Where the AI was wrong or overruled
-
-- **Overruled:** it wanted loose matches only when nothing matched exactly. They're now shown together, best matches first.
-- **Corrected together:** we agreed to rank by "has every word or not". Testing showed it was weak ("protect wires from rain" listed a wire stripper first), so I changed it to count matching words.
-- **Overruled:** it used raw SQL to spot repeated words. Plain Python is simpler; the cost is that "pipe pipes" counts as two words.
-- **Overruled:** its typo handling grew into a separate word list. I cut it, because typos aren't in the brief.
-- **Wrong:** it said filtering by several tags needs a subquery per tag. `GROUP BY` also works; timing settled it.
-- **Wrong:** it expected loose matching with fuzzy names to be affordable at scale. Timing showed it wasn't.
+- It suggested showing loose matches only when no product matched every word. I chose one ranked list.
+- We initially ranked by whether a product matched every word. "Protect wires from rain" put a wire stripper first. Counting matching words moved conduit to the top.
+- I replaced raw SQL for duplicate words with Python. The trade-off is that "pipe pipes" counts twice.
+- The AI said each tag needed a subquery. I tested `GROUP BY` too and kept `EXISTS` based on the timings.
+- The AI underestimated the cost of fuzzy name matching. I dropped its separate spelling dictionary as typo correction was outside the brief.
 
 ## Left out
 
 Typo tolerance, partial words, synonyms and semantic search, searching tag names as text, product pages, an API, login, autocomplete, counts per filter and caching.
 
-Known gaps: a description that says "indoor/outdoor" isn't found by either word, because Postgres stores it as one. Sizes must be written the same way: "12-2" doesn't find "12/2".
+Postgres indexes "indoor/outdoor" as one token, so searching for either word misses it. Sizes must match exactly. For example, "12-2" misses "12/2".
 
-**Time spent:** TODO
+**Time spent:** About 3 hours, including planning, implementation and review.
