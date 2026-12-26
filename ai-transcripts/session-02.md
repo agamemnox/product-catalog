@@ -1,0 +1,200 @@
+# Session 02 (Claude Code, Claude Opus 5.6)
+
+Prompts and responses are verbatim and in order. Tool activity is noted in brackets. Anything removed for privacy is marked `[removed: ...]`.
+
+---
+
+## Prompt 1
+
+read CLAUDE.md and IMPLEMENTATION_PLAN.md first
+
+show me db schema before we start
+keep it simple, give me alternatives where it makes sense
+
+## Response 1
+
+[Tools: read CLAUDE.md, IMPLEMENTATION_PLAN.md and the end of the session 01 transcript, created this file; no project code written]
+
+The schema has three tables plus the join table Django creates for tags:
+
+```
+category 1 ──── * product * ──── * tag
+                      (product_tags)
+```
+
+```sql
+category      id, name varchar(100) UNIQUE, slug UNIQUE
+tag           id, name varchar(100) UNIQUE, slug UNIQUE
+
+product       id
+              name           varchar(200)  NOT NULL
+              description    text          NOT NULL
+              category_id    FK            NOT NULL, can't delete a category in use
+              search_vector  tsvector      GENERATED from name (A) + description (B)
+
+product_tags  id, product_id FK, tag_id FK, UNIQUE (product_id, tag_id)
+```
+
+| Index | Used for |
+|---|---|
+| GIN `product (search_vector)` | text search |
+| `product (category_id, name, id)` | browsing one category by name |
+| `product (name, id)` | browsing everything by name |
+| `product_tags (product_id, tag_id)`, from the unique constraint | "does this product have this tag?" |
+| `product_tags (tag_id)`, added by Django | finding products with a rare tag |
+
+I'd turn off Django's automatic index on `category_id`, because the second index already covers it.
+
+`search_vector` can only read columns of its own row, so searching "steel" won't find a product that is only *tagged* steel. The tag filter covers that case, and the brief asks for search by description, so I'd accept it and note it in `DECISIONS.md`.
+
+### Decisions for you
+
+**1. Should product names be unique?** The plan doesn't say.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Not unique** | Realistic: two brands can both sell a "Claw Hammer" | `seed_products` has to look products up by name to avoid duplicates |
+| Unique name | The database prevents duplicates | Adds a rule the brief doesn't have |
+| Add a unique SKU | How real catalogs identify products | An extra field nobody asked for |
+
+**My pick: not unique.** Sorting already uses the ID to break ties, so repeated names are safe.
+
+**2. How should tags be stored?** We chose many-to-many, and I'd keep it. This is the main alternative, and it may come up in the interview.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Many-to-many table** | Standard Django; tags are easy to list, rename and validate | One `EXISTS` per selected tag |
+| Array column on `product` with a GIN index | One simple filter, no joins | No foreign keys, and renaming a tag means updating every product that has it |
+
+**3. Where should `search_vector` live?** I'd also keep this one as planned.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **On `product`** | Always in sync, no join | Makes rows bigger, so list queries must skip the column |
+| Separate search table | Keeps `product` small; could include tag names | Needs triggers or code to stay in sync |
+
+Are you OK with my three picks? For step 1, I also need the Git name and email to commit with. Both will be public, so a GitHub `noreply` address is an option.
+
+---
+
+## Prompt 2
+
+all good
+use my existing git config
+lets implement the whole project following IMPLEMENTATION_PLAN.md
+
+work through all the steps 
+
+
+if you run into any minor decisions use your judgement, only stop if theres something significant we need to discuss
+
+keep the code simple, readable and easy for another engineer to maintain, follow django conventions, keep responsibilities separated and avoid unnecessary abstractions
+
+once done review everything against the original assignment and verify it works from a clean checkout
+
+## Response 2
+
+*Messages written while working are included in order, with the tool activity between them in brackets.*
+
+I'll start with the environment and the original brief, so the build is checked against the assignment and not only our plan.
+
+[Tools: checked Git, uv and Docker; read the assignment PDF; scanned existing files for personal details]
+
+Your Git config shows a name, but I can't see an email. Docker is also stopped, and `docker compose` isn't being found. I'll look at both before building anything.
+
+[Tools: inspected the Git config and the Docker installation]
+
+The email in your Git config is deliberately empty (`user.email=`). You told me to use the config as it is, so I won't make one up, but I want to see exactly what identity Git would write. I'm also checking for any other container runtime, and for a local Postgres.
+
+[Tools: made a test commit in a throwaway repo; looked for container runtimes and Postgres]
+
+Commits will be written as `agamemnox <>`, with no local username or hostname leaking in. I'll go with that, as you asked.
+
+There's no container runtime on this machine, only the Docker command-line client. It doesn't block the build: I'll use a throwaway cluster from your installed Postgres 14 on port 5433, the port the plan sets aside for Docker. The Docker files will need a real test later, and I won't call them verified until then.
+
+Next is step 0 and the first commit.
+
+[Tools: created the repo and first commit, started a temporary Postgres, set up uv, generated the Django project]
+
+The scaffold works. Next I'm replacing the generated settings with environment-driven ones, and adding the Docker files.
+
+[Tools: wrote the settings, Dockerfile and Compose file, committed; wrote the models and admin; ran the migration and inspected the tables]
+
+The generated column and indexes came out as designed. Before writing the search code, I want to see how Postgres splits the text you'd find in this catalog (hyphens, sizes, fractions), because query words have to be split the same way.
+
+[Tools: compared how Postgres splits documents and queries; wrote 108 sample products]
+
+One finding affects search. "heavy-duty" typed as a single term requires that exact compound, so it would miss products that say "heavy duty". Sizes such as `12/2` and `1/2` parse the same on both sides, so splitting on all punctuation would break those. I'll split queries on spaces and on hyphens between letters only.
+
+Now the model tests and the seed command.
+
+[Tools: wrote the model tests, seed_products and its tests; 6 passed]
+
+All six pass in under 2 s; the other 17 s was startup. I'll use `.venv/bin` directly and check whether that delay repeats. I'm also committing steps 2 and 3 separately, and starting the 500,000-product load in the background in its own database, so it's ready by the time the search code is.
+
+[Tools: two commits; started loading 500,000 products; wrote search.py and its tests; 31 passed]
+
+The startup delay didn't come back: 2.5 s in total. Search passes its tests, so I'll commit it and build the page.
+
+[Tools: commit; wrote the form, paginator, view, template and tests; 25 passed, 2 failed]
+
+Both failures are only whitespace in the template: the count and "products" ended up on different lines. The 500,000 products loaded in 42 s, so I can fix that and get the first real timings, using the actual search and paginator code.
+
+[Tools: fixed the template; 64 tests passed; timed 14 kinds of query at 500,000 products]
+
+All 64 tests pass, and every case finishes in under 100 ms at 500,000 products. I'll commit the page, then read the query plans rather than trust timings alone, and start the site for a browser check.
+
+[Tools: commit; EXPLAIN ANALYZE for all 14 cases; started the site]
+
+The plans hold up. Rare and moderately common words use the GIN index, browsing uses the B-tree indexes, and rare tags use the tag index. Postgres picks a sequential scan only when a query matches over a third of the catalog, which is the right choice there. Now the page in a real browser.
+
+[Tools: opened the page in Chrome; tried plain-language searches and bad input over HTTP]
+
+The plain-language searches put the right product first, and bad input gives messages rather than errors. I'll load the batch tool and run the browser check in one go.
+
+[Tools: re-measured the rejected alternatives; the page timing script failed]
+
+The rejected alternatives really are slower. My HTTP timing script needs Django's test environment switched on before it can read the context. I'll fix that, redo the tag comparison with the exact query the app sends, and run the browser check alongside.
+
+[Tools: checked the page in Chrome; timed full page responses; compared EXISTS with GROUP BY / HAVING]
+
+The page works by hand, and the slowest full response at 500,000 products is about 115 ms. Measured with the app's own query, `EXISTS` takes 3 ms against 447 ms for `GROUP BY / HAVING`. 
+
+Next I'll use the form itself (typing, picking a category, following a page link), write the docs with the new numbers, and check that the Docker base images exist, which doesn't need a running Docker.
+
+[Tools: typed and submitted a search in Chrome and opened a filtered URL; wrote README.md and DECISIONS.md; checked the image names. No page link was clicked by hand; the tests cover those]
+
+Every example works. The browser check did show a real weakness, though: for "protect wires from rain", the Wire Stripper comes first. When no product has every word, Postgres's ranking favors "wire" in a name and doesn't treat "rain" as the more telling word. Our agreed rules allow that, so I won't change them without you, but I'll document it. 
+
+Next I'm committing, then running the README's steps in a fresh clone against an empty database while I check that `DECISIONS.md` fits on one page.
+
+[Tools: commit; ran the README's non-Docker steps in a fresh clone; scanned the Git history for personal details; DECISIONS.md printed as 2 pages]
+
+The clean clone works end to end: install, migrate, seed, 64 tests and a live search. No personal details turned up in the history. `DECISIONS.md` runs to two pages, though, and the limit is one, so I'm tightening it.
+
+[Tools: shortened DECISIONS.md to one page; 64 tests passed; commit]
+
+Tests pass and it's down to one page. Last, I'm recording this turn in the transcript and cleaning up the temporary server, database and clone, all of which I created.
+
+[Tools: updated this file, commit, cleanup]
+
+The catalog is built and works from a clean checkout **without Docker**, but I couldn't test the Docker setup. This machine has only the Docker command-line client, with no Docker engine or Compose. That matters because Docker is the first way to run it in the README.
+
+**What I checked**
+- **Clean checkout:** I cloned the repo, followed the README's non-Docker steps with an empty Postgres 14 database, and all 64 tests passed.
+- **Assignment:** search by description, category and tag filters, and all of them combined in one URL work. I tried the page in Chrome as well.
+- **Unexpected input:** unknown categories or tags, null characters, overlong searches and bad page numbers never cause an error page.
+- **500,000 products:** I loaded that many generated ones. Full pages took 6 to 114 ms, and the timings are in `DECISIONS.md`.
+
+**Known weakness:** when no product contains every word, ranking can be poor. "protect wires from rain" lists the Wire Stripper first, because "wire" is in its name. It follows the rules we agreed, so I only noted it in `DECISIONS.md`.
+
+**Before you submit**
+1. Fill in **Time spent** in `DECISIONS.md`; it says TODO.
+2. Run `/export`, remove any personal details, and add the file to `ai-transcripts/`.
+3. Create the public GitHub repo and push. I haven't pushed anything.
+
+Your Git email is empty, so commits show as `agamemnox <>` and GitHub won't link them to your account. Changing that later would mean rewriting history.
+
+**Questions for you**
+1. Can I install Colima and Docker Compose with Homebrew to test the Docker setup? It also needs a small change to your Docker config. If you'd rather use Docker Desktop, install it and I'll run the test.
+2. Should I sort by how many of the words match, instead of only "every word or not"? I recommend it: it's a small change to `search.py` and helps people who describe a product in their own words. It does change a rule we agreed, and I'd need to time it again.
