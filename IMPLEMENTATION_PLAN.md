@@ -1,5 +1,7 @@
 # Implementation plan
 
+**Status:** built. The plan is kept in line with the code where a decision changed; `DECISIONS.md` has the reasons and the final measurements.
+
 Decisions and working rules are in `CLAUDE.md`. Do the steps in order and commit after each one. A step is done when its check passes.
 
 ## 0. Start of the session
@@ -41,7 +43,8 @@ Decisions and working rules are in `CLAUDE.md`. Do the steps in order and commit
 
 1. Filter by category, and add one `EXISTS` per tag.
 2. With no search text, order by name, then ID.
-3. With search text, keep products matching any word. Order by "contains every word", then rank, then ID.
+3. With search text, keep products matching any word. Order by the number of distinct words matched, then rank, then ID. (First planned as "contains every word", then changed after testing.)
+4. Split the search text on spaces, and on hyphens and slashes between letters. Sizes such as "1/2" stay whole.
 
 Don't load `search_vector` with the results, because it's large and never displayed.
 
@@ -49,8 +52,9 @@ Don't load `search_vector` with the results, because it's large and never displa
 
 - a match in the name only, and in the description only
 - word forms (drill/drills) and word order
-- every-word matches ranked above any-word matches, including when the words are split between name and description
+- products matching more words ranked first, including when the words are split between name and description; repeated words count once
 - name matches ranked above description matches
+- the order always ends with the ID, and `search_vector` isn't loaded
 - several tags, and search + category + tags together
 - searches with only common words ("the") or only punctuation
 
@@ -92,7 +96,7 @@ Then try the page by hand in a browser.
 
 From the planning session, for the AI section:
 
-- Overruled: the AI wanted looser matches only when nothing matched exactly. They're now shown together, exact matches first.
+- Overruled: the AI wanted looser matches only when nothing matched exactly. They're now shown together, best matches first.
 - Overruled: the AI's typo handling grew to a word list with Levenshtein. It was cut because typos aren't a requirement.
 - Wrong: it said many-to-many tags need a subquery per tag. `GROUP BY / HAVING` also works; `EXISTS` was chosen after timing both.
 - Wrong: it suggested that any-word matching with name trigrams would be affordable at scale. Timing the full query showed 636 ms.
