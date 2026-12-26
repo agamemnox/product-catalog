@@ -1,31 +1,34 @@
-# Product catalog with search
+# Product catalog
 
-A small Django catalog of electrical and construction products. Describe what you need in your own words, narrow the results by category and tags, and combine all of it in one URL.
+I built a small Django app for finding tools and electrical supplies. You can search by name or description and filter by category and tags.
 
-- Why it's built this way: [DECISIONS.md](DECISIONS.md)
-- AI session transcripts: [ai-transcripts/](ai-transcripts/)
+## Run with Docker
 
-## Run it with Docker
+Run this from the project folder.
 
-You need Docker with Compose.
-
-```
+```sh
 docker compose up --build
 ```
 
-Open <http://localhost:8000>. The first start creates the tables and loads 108 sample products. Later starts skip the sample data if the catalog already contains products.
+Open [localhost:8000](http://localhost:8000). The app loads 108 sample products if the catalog is empty.
 
-Run the tests in a second terminal while the app is running.
+Run the tests in a second terminal.
 
-```
+```sh
 docker compose exec web pytest
 ```
 
-## Run it without Docker
+## Try a search
 
-You need [uv](https://docs.astral.sh/uv/) and Postgres 14 or newer. To run only Postgres in Docker, use `docker compose up -d db`.
+- [Pulling cables through walls](http://localhost:8000/?q=pulling+cables+through+walls) finds fish tape by its description.
+- [Outdoor and waterproof](http://localhost:8000/?tag=outdoor&tag=waterproof) shows products with both tags.
+- [Metal pipe](http://localhost:8000/?q=metal+pipe&category=hand-tools&tag=steel) limits the search to hand tools tagged “Steel”.
 
-```
+## Run Django locally
+
+You'll need [uv](https://docs.astral.sh/uv/) and Postgres 14 or newer. To run just the database in Docker, use `docker compose up -d db`.
+
+```sh
 uv sync
 uv run python manage.py migrate
 uv run python manage.py seed_products
@@ -33,39 +36,14 @@ uv run pytest
 uv run python manage.py runserver
 ```
 
-By default, Django connects to `localhost:5433` with `catalog` as the database, user and password, which matches the Compose file. For another Postgres, set `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. The user needs permission to create databases, because the tests create their own.
+Django connects to `localhost:5433` by default. The database name, username and password are all `catalog`. For another setup, set `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. The tests need permission to create a database.
 
-`SECRET_KEY`, `DEBUG` and `ALLOWED_HOSTS` are also environment variables. Their defaults are for local use only.
+## Try a larger catalog
 
-## Things to try
+With Docker running, this adds generated products until the catalog has 500,000 items.
 
-| URL | Shows |
-|---|---|
-| [`/?q=stop electric shock in the bathroom`](http://localhost:8000/?q=stop+electric+shock+in+the+bathroom) | finding a GFCI outlet without knowing its name |
-| [`/?q=pulling cables through walls`](http://localhost:8000/?q=pulling+cables+through+walls) | word forms: matches "pulling cable through finished walls" |
-| [`/?tag=outdoor&tag=waterproof`](http://localhost:8000/?tag=outdoor&tag=waterproof) | products that have both tags |
-| [`/?q=metal pipe&category=hand-tools&tag=steel`](http://localhost:8000/?q=metal+pipe&category=hand-tools&tag=steel) | search, category and tag together |
-| [`/?category=nope`](http://localhost:8000/?category=nope) | a clear message for invalid input |
-
-To edit products at `/admin/`, first run `python manage.py createsuperuser` (with `uv run` or `docker compose exec web` in front).
-
-To try a larger catalog, add generated products until the total reaches 500,000. This took about a minute on my laptop.
-
-```
-uv run python manage.py seed_products --count 500000
+```sh
+docker compose exec web python manage.py seed_products --count 500000
 ```
 
-## Where things are
-
-```
-config/                  settings and root URLs
-catalog/
-  models.py              Category, Tag, Product, the search column and the indexes
-  search.py              the search query; knows nothing about HTTP
-  forms.py               validates the URL parameters
-  pagination.py          pages, capped at 1,000 results
-  views.py               form -> search -> page
-  data/products.json     sample products
-  management/commands/seed_products.py
-  tests/
-```
+[Design decisions and timings](DECISIONS.md) · [Claude Code transcripts](ai-transcripts/)
