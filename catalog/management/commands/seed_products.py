@@ -50,7 +50,7 @@ BENEFITS = [
 
 
 class Command(BaseCommand):
-    help = "Load the sample products, and optionally add generated ones to test at scale."
+    help = "Seed an empty catalog and optionally add generated products to test at scale."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -61,8 +61,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        added = load_sample_products()
-        self.stdout.write(f"Added {added} sample products.")
+        if not Product.objects.exists():
+            added = load_sample_products()
+            self.stdout.write(f"Added {added} sample products.")
+        elif not options["count"]:
+            self.stdout.write("The catalog already has products. Skipping sample data.")
+            return
 
         missing = options["count"] - Product.objects.count()
         if missing > 0:
@@ -77,26 +81,20 @@ class Command(BaseCommand):
 
 @transaction.atomic
 def load_sample_products():
-    """Add the sample products that aren't in the catalog yet. Return how many were added."""
     samples = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
-    existing = set(
-        Product.objects.filter(name__in=[sample["name"] for sample in samples]).values_list(
-            "name", flat=True
-        )
-    )
-    new = [sample for sample in samples if sample["name"] not in existing]
-    for sample in new:
+    for sample in samples:
         product = Product.objects.create(
             name=sample["name"],
             description=sample["description"],
             category=get_or_create_named(Category, sample["category"]),
         )
         product.tags.set([get_or_create_named(Tag, name) for name in sample["tags"]])
-    return len(new)
+    return len(samples)
 
 
 def get_or_create_named(model, name):
-    return model.objects.get_or_create(slug=slugify(name), defaults={"name": name})[0]
+    existing = model.objects.filter(name=name).first()
+    return existing or model.objects.get_or_create(slug=slugify(name), defaults={"name": name})[0]
 
 
 def generate_products(count):
@@ -110,6 +108,8 @@ def generate_products(count):
         batch = [generate_product(rng, categories) for _ in range(min(BATCH_SIZE, count - start))]
         with transaction.atomic():
             products = Product.objects.bulk_create(batch)
+            if not tags:
+                continue
             Product.tags.through.objects.bulk_create(
                 Product.tags.through(product=product, tag=tag)
                 for product in products

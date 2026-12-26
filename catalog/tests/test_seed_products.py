@@ -26,6 +26,24 @@ def test_second_run_adds_nothing_and_keeps_edits():
     assert Product.objects.get(name="Claw Hammer 16 oz").description == "Edited"
 
 
+def test_rerun_preserves_renames_and_deletions():
+    call_command("seed_products")
+    Category.objects.filter(slug="hand-tools").update(slug="manual-tools")
+    Product.objects.filter(name="Claw Hammer 16 oz").update(name="Framing Hammer")
+    Product.objects.filter(name="Utility Knife").delete()
+    count = Product.objects.count()
+
+    call_command("seed_products")
+
+    assert Product.objects.count() == count
+    assert Product.objects.get(name="Framing Hammer").category.slug == "manual-tools"
+    assert not Product.objects.filter(name="Utility Knife").exists()
+
+    call_command("seed_products", count=count + 1)
+    assert Product.objects.count() == count + 1
+    assert not Product.objects.filter(name="Claw Hammer 16 oz").exists()
+
+
 def test_repeated_product_name_does_not_break_a_rerun():
     call_command("seed_products")
     Product.objects.create(name="Claw Hammer 16 oz", category=Category.objects.first())
