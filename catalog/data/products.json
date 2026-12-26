@@ -19,7 +19,7 @@
   },
   {
     "name": "Wire Stripper 10-20 AWG",
-    "description": "Removes insulation from solid and stranded wire without nicking the copper underneath.",
+    "description": "Removes insulation from solid and stranded wire without nicking the conductor.",
     "category": "Hand Tools",
     "tags": [
       "Steel",
@@ -115,7 +115,7 @@
   },
   {
     "name": "Rotary Hammer SDS-Plus",
-    "description": "Bores through concrete, brick and stone for anchors and pipe sleeves.",
+    "description": "Drills into concrete, brick and stone for anchors and pipe sleeves.",
     "category": "Power Tools",
     "tags": [
       "Heavy duty",
@@ -193,7 +193,7 @@
   },
   {
     "name": "THHN Wire 12 AWG 500 ft",
-    "description": "Single stranded copper conductor for pulling through conduit in commercial buildings.",
+    "description": "Stranded copper wire for pulling through conduit in commercial buildings.",
     "category": "Wire & Cable",
     "tags": [
       "Copper",
@@ -388,7 +388,7 @@
   },
   {
     "name": "LED Flood Light 50W",
-    "description": "Lights up driveways and loading docks. Sealed against rain and dust.",
+    "description": "Outdoor light for driveways and loading docks. Sealed against rain and dust.",
     "category": "Lighting",
     "tags": [
       "LED",
@@ -756,7 +756,7 @@
   },
   {
     "name": "Cut-Resistant Gloves",
-    "description": "Knitted liner guards fingers from sharp sheet metal and blades.",
+    "description": "Knitted liners protect hands from cuts when handling sharp sheet metal and blades.",
     "category": "Safety Gear",
     "tags": [
       "Compact"

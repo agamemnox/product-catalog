@@ -1,6 +1,7 @@
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from django.core.management import call_command
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
@@ -37,6 +38,18 @@ def test_shows_all_products_by_default(client, make_product):
     assert product_names(response) == ["Drill", "Hammer"]
     assertContains(response, "2 products")
     assertContains(response, "Drives nails")
+
+
+def test_search_with_sample_products(client):
+    call_command("seed_products")
+    searches = {
+        "hammer drill": "Rotary Hammer SDS-Plus",
+        "outdoor light": "LED Flood Light 50W",
+        "protect my hands from cuts": "Cut-Resistant Gloves",
+        "copper wire": "THHN Wire 12 AWG 500 ft",
+    }
+    for query, expected in searches.items():
+        assert product_names(client.get(URL, {"q": query}))[0] == expected, query
 
 
 def test_combines_search_and_filters_in_one_url(client, make_product):
