@@ -1,6 +1,6 @@
 # Product catalog with search
 
-Django take-home assignment. **Status:** planning is finished, nothing is built yet. Follow `IMPLEMENTATION_PLAN.md` one step at a time.
+Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.md`. Still open: the time spent in `DECISIONS.md`, and a test of the Docker setup.
 
 ## What the assignment asks for
 
@@ -45,16 +45,16 @@ Django take-home assignment. **Status:** planning is finished, nothing is built 
 
 ## Why, in short
 
-- **Generated column, not a functional index:** ranking 50,000 matches took 23 ms against 457 ms, because the functional index makes Postgres re-parse the text of every match.
-- **`EXISTS` per tag, not `GROUP BY / HAVING`:** browsing with two common tags took 0.8 ms against 186 ms.
+- **Generated column, not a functional index:** ranking 62,000 matches took 52 ms against 255 ms, because the functional index makes Postgres re-parse the text of every match.
+- **`EXISTS` per tag, not `GROUP BY / HAVING`:** browsing with two common tags took 3 ms against 447 ms.
 - **No typo tolerance:** it isn't a requirement. If it's ever needed, a word list with Levenshtein beat trigrams on descriptions (102 ms against 6.5 s).
 
-These come from throwaway tests on 500,000 generated products. Measure again with the real code before quoting them in `DECISIONS.md`.
+The first two were measured with the real code and 500,000 generated products. The typo figures come from a throwaway test during planning.
 
-## Commands (available once step 1 of the plan is done)
+## Commands
 
 ```
-docker compose up                          # Postgres and Django, with sample data after step 3
+docker compose up                          # Postgres and Django, with sample data
 docker compose up -d db                    # Postgres only, for running Django locally
 uv run python manage.py runserver
 uv run pytest
