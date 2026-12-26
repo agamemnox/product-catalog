@@ -5,7 +5,8 @@ import re
 from functools import reduce
 
 from django.contrib.postgres.search import SearchQuery, SearchRank
-from django.db.models import BooleanField, Exists, ExpressionWrapper, F, OuterRef, Q
+from django.db import connection
+from django.db.models import Case, Exists, F, OuterRef, When
 
 from .models import SEARCH_CONFIG, Product
 
@@ -18,8 +19,8 @@ def search_products(query="", category=None, tags=()):
     """
     Return the products in `category` that have all of `tags` and match `query`.
 
-    A product matches when it contains any word of the query. Products containing
-    every word come first, then the best ranked. Without a query, all products
+    A product matches when it contains any term of the query. Products containing
+    the most terms come first, then the best ranked. Without a query, all products
     are returned by name.
     """
     products = (
@@ -33,15 +34,35 @@ def search_products(query="", category=None, tags=()):
         product_has_tag = Product.tags.through.objects.filter(product=OuterRef("pk"), tag=tag)
         products = products.filter(Exists(product_has_tag))
 
-    words = [
-        SearchQuery(word, config=SEARCH_CONFIG) for word in WORD_SEPARATOR.split(query) if word
-    ]
+    words = [word for word in WORD_SEPARATOR.split(query) if word]
     if not words:
         return products.order_by("name", "id")
 
-    any_word = reduce(operator.or_, words)
-    every_word = reduce(operator.and_, words)
-    has_every_word = ExpressionWrapper(Q(search_vector=every_word), output_field=BooleanField())
-    return products.filter(search_vector=any_word).order_by(
-        has_every_word.desc(), SearchRank(F("search_vector"), any_word).desc(), "id"
+    terms = [SearchQuery(word, config=SEARCH_CONFIG) for word in distinct_terms(words)]
+    if not terms:
+        return products.none()
+
+    any_term = reduce(operator.or_, terms)
+    matched_terms = sum(Case(When(search_vector=term, then=1), default=0) for term in terms)
+    return products.filter(search_vector=any_term).order_by(
+        matched_terms.desc(), SearchRank(F("search_vector"), any_term).desc(), "id"
     )
+
+
+def distinct_terms(words):
+    """
+    Drop stop words ("the") and keep one of each group of words that Postgres
+    treats as the same ("drill", "Drills"), so that no term is counted twice.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT min(word)
+            FROM unnest(%s::text[]) AS word, plainto_tsquery(%s::regconfig, word) AS term
+            WHERE numnode(term) > 0
+            GROUP BY term
+            ORDER BY min(word)
+            """,
+            [words, SEARCH_CONFIG],
+        )
+        return [word for (word,) in cursor.fetchall()]

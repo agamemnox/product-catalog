@@ -1,7 +1,7 @@
 import pytest
 
 from catalog.models import Category, Tag
-from catalog.search import search_products
+from catalog.search import distinct_terms, search_products
 
 pytestmark = pytest.mark.django_db
 
@@ -32,19 +32,59 @@ def test_word_order_does_not_matter(make_product):
     assert names(search_products("pipe metal")) == ["Tubing"]
 
 
-def test_every_word_ranks_above_any_word(make_product):
-    make_product("Pipe", "Pipe, pipe and more pipe")
-    make_product("Coupling", "Joins pipe made of any metal")
+def test_more_matched_terms_rank_first(make_product):
+    make_product("Wire wire", "Wire, wire and more wire")
+    make_product("Cover", "Keeps rain off a wire")
+    make_product("Conduit", "Protects a wire from rain")
     make_product("Glove", "Warm")
 
-    assert names(search_products("metal pipe")) == ["Coupling", "Pipe"]
+    assert names(search_products("protect wire rain")) == ["Conduit", "Cover", "Wire wire"]
 
 
-def test_every_word_counts_across_name_and_description(make_product):
+def test_matched_terms_count_across_name_and_description(make_product):
     make_product("Pipe pipe", "Pipe, pipe and more pipe")
     make_product("Pipe", "Made of metal")
 
     assert names(search_products("metal pipe")) == ["Pipe", "Pipe pipe"]
+
+
+def test_products_with_equally_many_terms_are_ordered_by_rank(make_product):
+    make_product("Bracket", "Holds a steel ladder")
+    make_product("Steel ladder", "Eight steps")
+
+    assert names(search_products("steel ladder")) == ["Steel ladder", "Bracket"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["pipe pipe pipe metal rain", "pipe Pipes PIPE metal rain", "pipe-pipe metal rain"],
+)
+def test_repeated_terms_count_once(make_product, query):
+    make_product("Pipe", "Pipe")
+    make_product("Roof", "Metal, keeps rain out")
+
+    assert names(search_products(query)) == ["Roof", "Pipe"]
+
+
+def test_common_words_do_not_count_as_terms(make_product):
+    make_product("Box", "This is the box for the one that is in the shed")
+    make_product("Roof", "Metal, keeps rain out")
+
+    assert names(search_products("the one that is for metal and rain")) == ["Roof", "Box"]
+    assert names(search_products("the that is for metal")) == ["Roof"]
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        (["drill", "Drills", "DRILLING"], 1),
+        (["the", "of", "!!!", "&"], 0),
+        (["the", "metal", "pipe", "pipes"], 2),
+        (["1/2", "12-2", "1/2"], 2),
+    ],
+)
+def test_distinct_terms(words, expected):
+    assert len(distinct_terms(words)) == expected
 
 
 def test_name_match_ranks_above_description_match(make_product):
@@ -90,10 +130,11 @@ def test_common_words_and_punctuation_are_ignored_next_to_real_words(make_produc
     assert names(search_products(query)) == ["Hammer"]
 
 
-def test_handles_as_many_words_as_the_form_allows(make_product):
+def test_handles_as_many_terms_as_the_form_allows(make_product):
     make_product("Hammer")
+    letters = " ".join(chr(ord("\u0430") + number) for number in range(96))
 
-    assert names(search_products("x " * 96 + "hammer")) == ["Hammer"]
+    assert names(search_products(f"{letters} hammer")) == ["Hammer"]
 
 
 def test_no_query_returns_everything_by_name(make_product):

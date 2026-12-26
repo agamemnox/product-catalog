@@ -2,7 +2,7 @@
 
 ## How I read the open requirements
 
-- **"Don't know its exact name":** people describe what they need, so a product matches if it contains *any* word, in any form (drill, drills). Products with *every* word come first, then the best ranked.
+- **"Don't know its exact name":** people describe what they need, so a product matches if it contains *any* word, in any form (drill, drills). Products with the *most* matching words come first, then the best ranked. Common words ("the") and repeats don't count.
 - **Search by description:** the brief also mentions a name, so products have one. It's searched too, and counts for more.
 - **Filters:** one category at a time. A product must have *all* selected tags.
 - **No search text:** all products by name. Invalid input shows a message and no products.
@@ -19,15 +19,14 @@
 
 ## At 500,000 products
 
-I loaded 500,000 generated products and timed full page responses on a laptop (Postgres 14, warm cache, median of 7): rare word **6 ms**, common word with 62,000 matches **75 ms**, word in almost every product **102 ms**, two common tags **9 ms**, two rare tags **33 ms**, search + category + two tags **114 ms**, no search **8 ms**.
+I loaded 500,000 generated products and timed full page responses on a laptop (Postgres 14, warm cache, median of 7): rare word **7 ms**, common word with 62,000 matches **72 ms**, word in almost every product **102 ms**, two common tags **10 ms**, two rare tags **21 ms**, search + category + two tags **101 ms**, no search **7 ms**. The worst I found, 29 common words in one search, took **0.7 s**.
 
 The design stays the same. Queries use the indexes, except when a search matches over a third of the catalog and Postgres correctly reads the whole table. The cost to watch is ranking, which grows with the number of matches. If it became too slow, I'd rank only a limited set of matches, then consider a search engine. Real text is more varied than generated text, so I'd measure again with it.
 
-**Known weakness:** ranking doesn't know which words are rare. If no product has every word, "protect wires from rain" puts names containing "wire" above products about rain. Sorting by the number of words matched would be my next step.
-
 ## Where the AI was wrong or overruled
 
-- **Overruled:** it wanted loose matches only when nothing matched exactly. They're now shown together, exact ones first.
+- **Overruled:** it wanted loose matches only when nothing matched exactly. They're now shown together, best matches first.
+- **Wrong:** it ranked only by "has every word or not", so "protect wires from rain" listed a wire stripper first. We now count matching words.
 - **Overruled:** its typo handling grew into a separate word list. I cut it, because typos aren't in the brief.
 - **Wrong:** it said filtering by several tags needs a subquery per tag. `GROUP BY` also works; timing settled it.
 - **Wrong:** it expected loose matching with fuzzy names to be affordable at scale. Timing showed it wasn't.

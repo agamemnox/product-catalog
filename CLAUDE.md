@@ -34,7 +34,7 @@ Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.m
 | Product | `name` (added by us, since the brief mentions one), `description`, `category`, `tags` |
 | Search engine | Postgres full-text search only, English |
 | Search column | Generated column, name weighted above description, with a GIN index |
-| Matching | Any word matches. Products containing every word come first, then FTS rank, then ID |
+| Matching | Any word matches. Products with the most distinct matching terms come first, then FTS rank, then ID. Stop words and repeated terms don't count |
 | Category | One per product; filter by one at a time |
 | Tags | Many-to-many. A product must have all selected tags; one `EXISTS` per tag |
 | No search text | Show all products by name; filters still apply |
