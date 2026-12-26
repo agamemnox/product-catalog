@@ -1,6 +1,6 @@
 # Product catalog with search
 
-Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.md`. Still open: the time spent in `DECISIONS.md`, and a test of the Docker setup.
+Django take-home assignment. **Status:** built, following `IMPLEMENTATION_PLAN.md`. Still open: the time spent in `DECISIONS.md`.
 
 ## What the assignment asks for
 

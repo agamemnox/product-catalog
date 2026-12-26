@@ -198,3 +198,72 @@ Your Git email is empty, so commits show as `agamemnox <>` and GitHub won't link
 **Questions for you**
 1. Can I install Colima and Docker Compose with Homebrew to test the Docker setup? It also needs a small change to your Docker config. If you'd rather use Docker Desktop, install it and I'll run the test.
 2. Should I sort by how many of the words match, instead of only "every word or not"? I recommend it: it's a small change to `search.py` and helps people who describe a product in their own words. It does change a rule we agreed, and I'd need to time it again.
+
+---
+
+## Prompt 3
+
+1. install it, just let me know what exactly needs to change in my docker config before modifying it
+
+2. lets prioritize the number of matched terms, then search rank and id
+make sure stop words and repeated terms are handled properly
+
+## Response 3
+
+*Messages written while working are included in order, with the tool activity between them in brackets.*
+
+Installing is fine to start, and I won't touch your Docker config: I'll run the test with a temporary one, then show you the exact change. While that installs, I'll rebuild the 500,000-product database I deleted earlier, so the new ranking can be timed.
+
+[Tools: installed Colima and Docker Compose with Homebrew; reloaded 500,000 products into a temporary Postgres; changed the ranking in search.py and extended the tests; 73 passed]
+
+Tests pass (73). I'll check the install log, whether the stress test really reaches about 96 distinct terms, and the new timings, worst case included.
+
+[Tools: read the install log; timed old and new ranking on full page responses]
+
+The new ranking costs almost nothing: normal searches stay within about 10 ms of the old timings. The worst case I could build, a 200-character search with 29 common terms, went from 573 to 706 ms. I'll commit it with updated docs and test Docker from a fresh clone.
+
+Colima would normally switch your active Docker context and add a line to your SSH config, so I'm turning both off. A temporary `DOCKER_CONFIG` stands in for yours.
+
+[Tools: updated DECISIONS.md and CLAUDE.md, commit; started Colima with a temporary Docker config]
+
+Colima is running, and your `~/.docker` and `~/.ssh/config` still don't exist. "protect wires from rain" now lists the conduit that "protects wires" first. Now the README's Docker commands, in a fresh clone.
+
+[Tools: docker compose up --build in a fresh clone; the page answered after 38 s]
+
+Docker works from a clean checkout: 38 seconds, images included. Next: the tests inside the container, the other documented path (Django outside Docker, Postgres in it), and a restart to confirm the sample data doesn't get duplicated.
+
+[Tools: 73 tests passed in the container and 73 from the host; example searches; restart; removed the test containers and their volume]
+
+Everything passes on Postgres 17 as well. I'll check what Colima saved in its own settings, so the config change I describe to you is exact. Then I'll clean up and record this turn.
+
+[Tools: read Colima's settings, stopped it, removed temporary files, updated CLAUDE.md and this file, commit]
+
+The Docker setup now works from a clean checkout, and search ranks by the number of matched terms. **I haven't changed your Docker config; I need your OK for that.**
+
+## Docker config change
+
+You don't have a `~/.docker/config.json` yet, so I'd create it with only this:
+
+```json
+{
+  "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]
+}
+```
+
+That lets `docker compose` find the plugin Homebrew installed. I'd then run `colima start --activate --ssh-config=false`, which adds `"currentContext": "colima"` to the same file so that `docker` talks to Colima. It leaves your SSH config alone.
+
+I tested with a temporary config containing the same plugin entry. In a fresh clone, `docker compose up --build` served the page after 38 seconds. All 73 tests passed in the container and from your Mac, and a restart didn't duplicate the sample data.
+
+Colima is installed but stopped. It's set to 2 CPUs, 4 GB of memory and up to 20 GB of disk, and currently uses 2.4 GB.
+
+## Ranking
+
+- **Order:** number of distinct matched terms, then search rank, then ID.
+- **Stop words:** "the", "for" and similar don't count. A search with only those finds nothing, as before.
+- **Repeated terms:** "pipe Pipes PIPE" counts once. Postgres decides which words are the same, so this follows the same rules as the search itself. It costs one small extra query per search.
+- **Result:** "protect wires from rain" now lists EMT Conduit ("protects wires along walls") first instead of the Wire Stripper.
+- **Speed at 500,000 products:** normal searches still take 7 to 102 ms. The worst I found, 29 common words in one search, takes 0.7 s, up from 0.57 s.
+
+I updated `DECISIONS.md` with the new rule and timings, and it still fits on one page. The time spent, your `/export` and pushing to GitHub are still yours to do.
+
+**Shall I create that Docker config and start Colima?**
