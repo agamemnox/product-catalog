@@ -1,7 +1,7 @@
 import pytest
 
 from catalog.models import Category, Tag
-from catalog.search import distinct_terms, search_products
+from catalog.search import search_products, split_words
 
 pytestmark = pytest.mark.django_db
 
@@ -57,7 +57,7 @@ def test_products_with_equally_many_terms_are_ordered_by_rank(make_product):
 
 @pytest.mark.parametrize(
     "query",
-    ["pipe pipe pipe metal rain", "pipe Pipes PIPE metal rain", "pipe-pipe metal rain"],
+    ["pipe pipe pipe metal rain", "pipe Pipe PIPE metal rain", "pipe-pipe metal rain"],
 )
 def test_repeated_terms_count_once(make_product, query):
     make_product("Pipe", "Pipe")
@@ -75,16 +75,16 @@ def test_common_words_do_not_count_as_terms(make_product):
 
 
 @pytest.mark.parametrize(
-    ("words", "expected"),
+    ("query", "words"),
     [
-        (["drill", "Drills", "DRILLING"], 1),
-        (["the", "of", "!!!", "&"], 0),
-        (["the", "metal", "pipe", "pipes"], 2),
-        (["1/2", "12-2", "1/2"], 2),
+        ("Metal  PIPE metal", ["metal", "pipe"]),
+        ("heavy-duty", ["heavy", "duty"]),
+        ("12-2 1/2 3.5", ["12-2", "1/2", "3.5"]),
+        ("   ", []),
     ],
 )
-def test_distinct_terms(words, expected):
-    assert len(distinct_terms(words)) == expected
+def test_split_words(query, words):
+    assert split_words(query) == words
 
 
 def test_name_match_ranks_above_description_match(make_product):

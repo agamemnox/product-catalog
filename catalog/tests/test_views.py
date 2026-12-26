@@ -157,10 +157,10 @@ def test_count_query_does_not_rank(many_products, django_assert_num_queries):
 def test_query_count_does_not_grow_with_products(client, make_product, django_assert_num_queries):
     make_product("Pipe", "metal", tags=["Steel"])
     params = {"q": "metal", "category": "tools", "tag": "steel"}
-    with django_assert_num_queries(8):
+    with django_assert_num_queries(7):
         client.get(URL, params)
 
     for number in range(15):
         make_product(f"Pipe {number}", "metal", tags=["Steel", f"Tag {number}"])
-    with django_assert_num_queries(8):
+    with django_assert_num_queries(7):
         client.get(URL, params)
