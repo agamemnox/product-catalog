@@ -294,6 +294,10 @@ Both hold up, each with a specific cost. I'll run the exact code I'm about to sh
 
 [Tools: ran the tests with both ways of splitting the code; re-timed; deleted the scratch clone and database; updated this file, commit; no project code changed]
 
+The line count I'd put in that answer was wrong: the file has 68 lines, not 80. I'm correcting it in the transcript before you get the answer.
+
+[Tools: corrected the line count in this file, commit]
+
 Yes, the raw SQL can go. It does only one job: making sure repeats like "pipe Pipes" count once. There are two separate decisions here: how to count terms, and how to split the function. I tested the code below in a scratch copy and haven't changed the project code.
 
 ## 1. Counting terms without raw SQL
@@ -393,6 +397,6 @@ Product.objects.filter(category=category).with_all_tags(tags).search(query)
 
 **Option C: keep one function.** Without the raw SQL it would be about 25 lines of code. It's the fewest pieces, but filtering, matching and ranking stay mixed together.
 
-**I'd go with A.** With B for counting, `search.py` goes from 80 lines to about 60 including comments, and it runs one query fewer per search. The existing tests passed with both A and B here, apart from the ones I'd have to change: the `distinct_terms` test goes away, and the expected number of queries drops from 8 to 7.
+**I'd go with A.** With B for counting, `search.py` stays about as long as it is now (68 lines), but each function does one thing, and a search runs one query fewer. The existing tests passed with both A and B here, apart from the ones I'd have to change: the `distinct_terms` test goes away, and the expected number of queries drops from 8 to 7.
 
 **Shall I go ahead with B for counting and A for the split?** I'd then re-time the full pages and update `DECISIONS.md`. The Docker config is also still waiting for your OK.
