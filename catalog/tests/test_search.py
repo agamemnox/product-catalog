@@ -79,6 +79,7 @@ def test_common_words_do_not_count_as_terms(make_product):
     [
         ("Metal  PIPE metal", ["metal", "pipe"]),
         ("heavy-duty", ["heavy", "duty"]),
+        ("indoor/outdoor", ["indoor", "outdoor"]),
         ("12-2 1/2 3.5", ["12-2", "1/2", "3.5"]),
         ("   ", []),
     ],
@@ -100,12 +101,31 @@ def test_equal_ranks_are_ordered_by_id(make_product):
     assert list(search_products("hammer")) == products
 
 
+def test_order_always_ends_with_id():
+    """Checks the query itself, because equal rows often come back in ID order by luck."""
+    assert search_products("hammer").query.order_by[-1] == "id"
+    assert search_products().query.order_by[-1] == "id"
+
+
+@pytest.mark.parametrize("query", ["", "hammer"])
+def test_search_vector_is_not_loaded(make_product, query):
+    make_product("Hammer")
+
+    assert "search_vector" in search_products(query)[0].get_deferred_fields()
+
+
 @pytest.mark.parametrize("query", ["heavy-duty", "heavy duty"])
 def test_hyphens_between_words_do_not_matter(make_product, query):
     make_product("Heavy-duty cord")
     make_product("Heavy duty cord")
 
     assert len(search_products(query)) == 2
+
+
+def test_slashes_between_words_split_the_query(make_product):
+    make_product("Outdoor light")
+
+    assert names(search_products("indoor/outdoor")) == ["Outdoor light"]
 
 
 @pytest.mark.parametrize("size", ["12-2", "12/2", "1/2", "3.5"])
