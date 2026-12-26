@@ -1,0 +1,74 @@
+{% load humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product catalog</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
+    input[type=search] { width: 100%; box-sizing: border-box; padding: .5rem; font-size: 1rem; }
+    fieldset { border: 1px solid #ccc; margin: 1rem 0; }
+    fieldset div { display: inline-block; margin-right: 1rem; }
+    fieldset > div { display: block; }
+    article { border-top: 1px solid #ccc; padding: .75rem 0; }
+    h2, article p { margin: 0; }
+    h2 { font-size: 1.1rem; }
+    .details { color: #555; font-size: .9rem; }
+    .errorlist { color: #b00020; }
+    nav > * { margin-right: .5rem; }
+  </style>
+</head>
+<body>
+  <h1><a href="{% url 'catalog:product_list' %}">Product catalog</a></h1>
+
+  <form method="get">
+    {{ form.q.errors }}
+    <p>{{ form.q.label_tag }} {{ form.q }}</p>
+    {{ form.category.errors }}
+    <p>{{ form.category.label_tag }} {{ form.category }}</p>
+    {{ form.tag.errors }}
+    <fieldset>
+      <legend>{{ form.tag.label }}</legend>
+      {{ form.tag }}
+    </fieldset>
+    <button>Search</button>
+  </form>
+
+  {% if not form.is_valid %}
+    <p>Please correct the search above to see products.</p>
+  {% elif page.paginator.count == 0 %}
+    <p>No products found. Try different words or fewer filters.</p>
+  {% else %}
+    {% if page.paginator.has_more_results %}
+      <p>{{ page.paginator.count|intcomma }}+ products. Only the first {{ page.paginator.count|intcomma }} are shown. Add words or filters to narrow them down.</p>
+    {% else %}
+      <p>{{ page.paginator.count|intcomma }} product{{ page.paginator.count|pluralize }}</p>
+    {% endif %}
+
+    {% for product in page %}
+      <article>
+        <h2>{{ product.name }}</h2>
+        <p>{{ product.description }}</p>
+        <p class="details">
+          {{ product.category }}{% for tag in product.tags.all %} · {{ tag }}{% endfor %}
+        </p>
+      </article>
+    {% endfor %}
+
+    {% if page.has_other_pages %}
+      <nav aria-label="Pages">
+        {% for number in page_numbers %}
+          {% if number == page.number %}
+            <strong aria-current="page">{{ number }}</strong>
+          {% elif number == page.paginator.ELLIPSIS %}
+            <span>{{ number }}</span>
+          {% else %}
+            <a href="{% querystring page=number %}">{{ number }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+  {% endif %}
+</body>
+</html>
