@@ -1,0 +1,12 @@
+# Assignment brief, not ours to publish
+*.pdf
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local settings and system files
+.env
+.DS_Store
