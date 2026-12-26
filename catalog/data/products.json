@@ -1,0 +1,981 @@
+[
+  {
+    "name": "Claw Hammer 16 oz",
+    "description": "Drives nails and pulls bent ones out. Forged steel head with a shock-absorbing grip.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Residential"
+    ]
+  },
+  {
+    "name": "Lineman's Pliers 9 in",
+    "description": "Grips, twists and cuts wire. The handles are dipped for comfort during long days on site.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "Wire Stripper 10-20 AWG",
+    "description": "Removes insulation from solid and stranded wire without nicking the copper underneath.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Insulated Screwdriver Set",
+    "description": "Six screwdrivers rated to 1000 volts for working near live parts. Slotted and Phillips tips.",
+    "category": "Hand Tools",
+    "tags": [
+      "Insulated",
+      "Steel"
+    ]
+  },
+  {
+    "name": "Fish Tape 50 ft",
+    "description": "A flat, flexible ribbon for pulling cable through finished walls and long conduit runs.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Adjustable Wrench 10 in",
+    "description": "One jaw slides to fit nuts and bolts of different sizes, so you can leave the full set at home.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Adjustable"
+    ]
+  },
+  {
+    "name": "Hacksaw 12 in",
+    "description": "Cuts metal pipe, threaded rod and conduit by hand. Blades swap without tools.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Adjustable"
+    ]
+  },
+  {
+    "name": "Utility Knife",
+    "description": "Retractable blade for opening boxes, scoring drywall and trimming cable jackets.",
+    "category": "Hand Tools",
+    "tags": []
+  },
+  {
+    "name": "Conduit Bender 1/2 in",
+    "description": "Makes clean 90 degree bends and offsets in thin-wall metal tubing without kinking it.",
+    "category": "Hand Tools",
+    "tags": [
+      "Aluminum",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Cable Cutter 24 in",
+    "description": "Long handles give the leverage to cut thick feeder cable in one bite.",
+    "category": "Hand Tools",
+    "tags": [
+      "Heavy duty",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Torpedo Level 9 in",
+    "description": "Magnetic edge sticks to pipe and panels, leaving both hands free to check that work is straight.",
+    "category": "Hand Tools",
+    "tags": [
+      "Aluminum",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Hex Key Set",
+    "description": "Thirteen L-shaped keys for socket-head screws, in metric and inch sizes.",
+    "category": "Hand Tools",
+    "tags": [
+      "Steel",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Cordless Drill Driver 20V",
+    "description": "Drills holes in wood and metal and drives screws. Includes two batteries and a charger.",
+    "category": "Power Tools",
+    "tags": [
+      "Cordless",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Rotary Hammer SDS-Plus",
+    "description": "Bores through concrete, brick and stone for anchors and pipe sleeves.",
+    "category": "Power Tools",
+    "tags": [
+      "Heavy duty",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Impact Driver 20V",
+    "description": "Turns long screws and lag bolts quickly without twisting your wrist.",
+    "category": "Power Tools",
+    "tags": [
+      "Cordless",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Angle Grinder 4-1/2 in",
+    "description": "Cuts rebar, smooths welds and removes rust from steel.",
+    "category": "Power Tools",
+    "tags": [
+      "Heavy duty",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Reciprocating Saw",
+    "description": "Rough demolition cuts through studs, nails and old pipe in tight places.",
+    "category": "Power Tools",
+    "tags": [
+      "Heavy duty",
+      "Cordless"
+    ]
+  },
+  {
+    "name": "Circular Saw 7-1/4 in",
+    "description": "Straight cuts in plywood and framing lumber. Bevels up to 56 degrees.",
+    "category": "Power Tools",
+    "tags": [
+      "Residential",
+      "Adjustable"
+    ]
+  },
+  {
+    "name": "Portable Band Saw",
+    "description": "Slices strut, conduit and threaded rod with a cool, burr-free edge.",
+    "category": "Power Tools",
+    "tags": [
+      "Cordless",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Oscillating Multi-Tool",
+    "description": "Sands, scrapes and makes plunge cuts for outlet boxes in finished drywall.",
+    "category": "Power Tools",
+    "tags": [
+      "Cordless",
+      "Residential"
+    ]
+  },
+  {
+    "name": "Heat Gun 1500W",
+    "description": "Blows hot air to shrink tubing, soften adhesive and strip old paint.",
+    "category": "Power Tools",
+    "tags": []
+  },
+  {
+    "name": "Knockout Punch Kit",
+    "description": "Hydraulic punch that makes neat round openings in electrical enclosures and panels.",
+    "category": "Power Tools",
+    "tags": [
+      "Steel",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "THHN Wire 12 AWG 500 ft",
+    "description": "Single stranded copper conductor for pulling through conduit in commercial buildings.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "NM-B Cable 12/2 250 ft",
+    "description": "Two conductors and a ground in one jacket, for general wiring in dry parts of a house.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "UF-B Cable 12/2 100 ft",
+    "description": "Can be buried directly in the ground to feed sheds, garden lights and pumps.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "MC Cable 12/3 250 ft",
+    "description": "Conductors wrapped in flexible interlocking armor, so no separate conduit is needed.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Aluminum",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Cat6 Ethernet Cable 1000 ft",
+    "description": "Carries network data between rooms at gigabit speed. Pull box prevents tangles.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Indoor",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Bare Ground Wire 6 AWG",
+    "description": "Solid conductor for bonding panels, water lines and ground rods.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "Aluminum Feeder Cable 2/0",
+    "description": "Lightweight alternative to copper for carrying high current to a subpanel.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Aluminum",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Outdoor Extension Cord 50 ft",
+    "description": "Stays flexible in the cold and shrugs off rain. Lighted end shows when power is on.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Outdoor",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "Speaker Wire 16 AWG 100 ft",
+    "description": "Two-conductor audio wire with a marked side for correct polarity.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Thermostat Cable 18/5",
+    "description": "Five small conductors that connect a thermostat to a furnace or air conditioner.",
+    "category": "Wire & Cable",
+    "tags": [
+      "Copper",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "EMT Conduit 1/2 in x 10 ft",
+    "description": "Thin-wall metal tubing that protects wires along walls and ceilings.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Steel",
+      "Indoor",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Rigid Metal Conduit 1 in x 10 ft",
+    "description": "Thick threaded pipe that shields wiring from impact and weather.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Steel",
+      "Outdoor",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "PVC Conduit 1 in x 10 ft",
+    "description": "Gray plastic pipe for underground wiring. Never rusts and glues together quickly.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Plastic",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Liquid-Tight Flexible Conduit",
+    "description": "Bendable tubing that keeps water and oil away from the wires feeding a motor.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Plastic",
+      "Waterproof",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "EMT Set-Screw Coupling 1/2 in",
+    "description": "Joins two lengths of thin-wall tubing end to end with a screwdriver.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Steel",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Conduit Strap 1/2 in",
+    "description": "One-hole clip that holds tubing against a wall or joist. Pack of 100.",
+    "category": "Conduit & Fittings",
+    "tags": []
+  },
+  {
+    "name": "Weatherproof Junction Box",
+    "description": "Sealed enclosure for splices exposed to rain. Gasketed cover included.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Aluminum",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Metal Octagon Box 4 in",
+    "description": "Mounts in the ceiling and supports a light fixture or smoke alarm.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Steel",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "PVC Cement 8 oz",
+    "description": "Fast-setting glue that permanently bonds plastic pipe and fittings.",
+    "category": "Conduit & Fittings",
+    "tags": []
+  },
+  {
+    "name": "Cable Gland M20",
+    "description": "Threaded seal that grips a cord where it enters an enclosure and keeps dust out.",
+    "category": "Conduit & Fittings",
+    "tags": [
+      "Plastic",
+      "Waterproof",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "LED Recessed Downlight 6 in",
+    "description": "Sits flush with the ceiling and gives an even, warm glow in kitchens and hallways.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Indoor",
+      "Residential"
+    ]
+  },
+  {
+    "name": "LED Flood Light 50W",
+    "description": "Lights up driveways and loading docks. Sealed against rain and dust.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Motion Sensor Wall Light",
+    "description": "Turns on when somebody walks past, then switches itself off to save energy.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Outdoor",
+      "Residential"
+    ]
+  },
+  {
+    "name": "Emergency Exit Sign",
+    "description": "Glowing red letters show the way out. A backup battery keeps it lit in a power cut.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Commercial",
+      "Battery powered"
+    ]
+  },
+  {
+    "name": "LED High Bay 150W",
+    "description": "Bright, wide illumination for warehouses, gyms and other tall spaces.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Industrial",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Vapor-Tight Fixture 4 ft",
+    "description": "Sealed housing for car washes, freezers and other damp areas.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Waterproof",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Rechargeable Work Light",
+    "description": "Folding stand, magnetic base and hook for lighting up dark crawl spaces.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Cordless",
+      "Battery powered"
+    ]
+  },
+  {
+    "name": "LED Headlamp",
+    "description": "Straps around a hard hat and points where you look, leaving both hands free.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Battery powered",
+      "Compact"
+    ]
+  },
+  {
+    "name": "LED Bulb A19 60W Equivalent",
+    "description": "Everyday replacement for an old incandescent. Uses about 9 watts.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Under-Cabinet Light Bar",
+    "description": "Slim strip that brightens kitchen counters without glare.",
+    "category": "Lighting",
+    "tags": [
+      "LED",
+      "Residential",
+      "Indoor",
+      "Compact"
+    ]
+  },
+  {
+    "name": "GFCI Outlet 20A",
+    "description": "Cuts the power in an instant to prevent electric shock in kitchens, bathrooms and garages.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Duplex Receptacle 15A",
+    "description": "Standard two-plug wall socket. Pack of 10.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Weather-Resistant GFCI Outlet",
+    "description": "Shock protection for patios and decks. Contacts resist corrosion.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Outdoor",
+      "Waterproof",
+      "Residential"
+    ]
+  },
+  {
+    "name": "Dimmer Switch",
+    "description": "Slide to set the brightness of a room. Works with most dimmable bulbs.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Adjustable",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Single-Pole Toggle Switch",
+    "description": "Basic on and off control for one light from one location.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Three-Way Switch",
+    "description": "Controls the same light from both ends of a hallway or staircase.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Occupancy Sensor Switch",
+    "description": "Shuts the lights off when a room is empty. Meets common energy codes.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Commercial",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "USB Wall Outlet",
+    "description": "Charges phones and tablets straight from the wall with no adapter.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Twist-Lock Receptacle 30A",
+    "description": "The plug turns to lock in place, so vibration cannot pull a generator cord loose.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Industrial",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "In-Use Outlet Cover",
+    "description": "Clear bubble cover that keeps rain off while something is plugged in.",
+    "category": "Switches & Outlets",
+    "tags": [
+      "Plastic",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Circuit Breaker 20A Single-Pole",
+    "description": "Trips when a circuit is overloaded and resets with a flick, unlike a fuse.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "AFCI Breaker 15A",
+    "description": "Detects dangerous arcing in damaged cords and stops fires before they start.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Main Breaker Panel 200A",
+    "description": "Distributes incoming service to forty circuits. Copper bus bars.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Copper",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Outdoor Subpanel 100A",
+    "description": "Rainproof load center for a detached garage, workshop or pool.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Steel",
+      "Outdoor",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Whole-House Surge Protector",
+    "description": "Shields appliances and electronics from lightning and utility spikes.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Residential"
+    ]
+  },
+  {
+    "name": "Time-Delay Fuse 30A",
+    "description": "Tolerates the brief inrush when a motor starts, but blows on a sustained fault.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Safety Disconnect Switch 60A",
+    "description": "Lockable lever cuts all power to a machine before maintenance.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Steel",
+      "Industrial",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "Transfer Switch 10-Circuit",
+    "description": "Moves essential circuits onto a portable generator during a blackout.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Copper Ground Rod 8 ft",
+    "description": "Driven into the soil to give fault current a safe path to earth.",
+    "category": "Circuit Protection",
+    "tags": [
+      "Copper",
+      "Steel",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "Drywall Screws 1-5/8 in",
+    "description": "Coarse thread bites into wood studs. Box of 1000.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Wedge Anchor 3/8 in",
+    "description": "Expands inside a drilled hole to bolt equipment to a concrete floor.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "Toggle Bolt 1/4 in",
+    "description": "Spring wings open behind hollow walls to hold shelves and heavy fixtures.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Self-Tapping Sheet Metal Screws",
+    "description": "Cut their own threads in ducts and thin steel. Box of 500.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Threaded Rod 3/8 in x 6 ft",
+    "description": "Hangs pipe, ducts and strut from the structure above. Cut to length.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Stainless Deck Screws 3 in",
+    "description": "Will not stain or rust in wet lumber, even near salt water.",
+    "category": "Fasteners",
+    "tags": [
+      "Stainless steel",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "Nylon Cable Ties 8 in",
+    "description": "Bundle loose wires neatly in seconds. UV-stable black, bag of 100.",
+    "category": "Fasteners",
+    "tags": [
+      "Plastic",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "Strut Channel 10 ft",
+    "description": "Slotted metal framing for building racks and supporting rows of pipe.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Heavy duty",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Pipe Hanger 2 in",
+    "description": "Adjustable loop that suspends a pipe from threaded rod.",
+    "category": "Fasteners",
+    "tags": [
+      "Steel",
+      "Adjustable",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Hard Hat Type I",
+    "description": "Protects the head from falling objects. Ratchet band fits most sizes.",
+    "category": "Safety Gear",
+    "tags": [
+      "Plastic",
+      "Adjustable"
+    ]
+  },
+  {
+    "name": "Rubber Insulating Gloves Class 0",
+    "description": "Worn under leather protectors when working on energized equipment up to 1000 volts.",
+    "category": "Safety Gear",
+    "tags": [
+      "Insulated",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Cut-Resistant Gloves",
+    "description": "Knitted liner guards fingers from sharp sheet metal and blades.",
+    "category": "Safety Gear",
+    "tags": [
+      "Compact"
+    ]
+  },
+  {
+    "name": "Safety Glasses",
+    "description": "Clear wraparound lenses stop flying chips and dust. Fog-free coating.",
+    "category": "Safety Gear",
+    "tags": []
+  },
+  {
+    "name": "Arc Flash Face Shield",
+    "description": "Covers the whole face against the heat and blast of an electrical explosion.",
+    "category": "Safety Gear",
+    "tags": [
+      "Industrial",
+      "Insulated"
+    ]
+  },
+  {
+    "name": "Ear Muffs 30 dB",
+    "description": "Cushioned cups quiet loud saws and hammer drills.",
+    "category": "Safety Gear",
+    "tags": []
+  },
+  {
+    "name": "Lockout Tagout Kit",
+    "description": "Padlocks, tags and clamps that stop anyone from switching a machine on during repairs.",
+    "category": "Safety Gear",
+    "tags": [
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Knee Pads",
+    "description": "Gel cushions for flooring, roofing and other jobs spent close to the ground.",
+    "category": "Safety Gear",
+    "tags": []
+  },
+  {
+    "name": "Fire Extinguisher ABC 5 lb",
+    "description": "Puts out burning wood, liquids and electrical equipment. Wall bracket included.",
+    "category": "Safety Gear",
+    "tags": [
+      "Commercial",
+      "Steel"
+    ]
+  },
+  {
+    "name": "Smoke Detector",
+    "description": "Loud alarm wakes the household when something is burning.",
+    "category": "Safety Gear",
+    "tags": [
+      "Battery powered",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Copper Pipe Type L 3/4 in",
+    "description": "Rigid tube for hot and cold drinking water. Joins with solder or press fittings.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Copper",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Galvanized Steel Pipe 1 in",
+    "description": "Zinc-coated metal pipe for gas lines, handrails and outdoor water supply.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Steel",
+      "Outdoor"
+    ]
+  },
+  {
+    "name": "PEX Tubing 1/2 in x 100 ft",
+    "description": "Flexible plastic water line that snakes around corners and survives freezing.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Plastic",
+      "Residential",
+      "Indoor"
+    ]
+  },
+  {
+    "name": "Ball Valve 3/4 in",
+    "description": "A quarter turn shuts off the water completely.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Copper",
+      "Adjustable"
+    ]
+  },
+  {
+    "name": "Pipe Wrench 14 in",
+    "description": "Serrated jaws grip round pipe tighter the harder you pull.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Steel",
+      "Heavy duty"
+    ]
+  },
+  {
+    "name": "Sump Pump 1/3 HP",
+    "description": "Switches on by itself to drain a flooded basement.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Residential",
+      "Waterproof"
+    ]
+  },
+  {
+    "name": "Foam Pipe Insulation 6 ft",
+    "description": "Slips over pipes to stop heat loss, condensation and freezing.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Insulated",
+      "Residential"
+    ]
+  },
+  {
+    "name": "PTFE Thread Seal Tape",
+    "description": "Wrap it around threaded joints to stop leaks. Roll of 520 inches.",
+    "category": "Pipe & Plumbing",
+    "tags": [
+      "Plastic",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Digital Multimeter",
+    "description": "Measures voltage, current and resistance to track down electrical faults.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Non-Contact Voltage Tester",
+    "description": "Pen-shaped detector that beeps near a live wire, without touching bare metal.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Clamp Meter 400A",
+    "description": "Reads current by closing its jaws around a wire, with nothing to disconnect.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Outlet Tester",
+    "description": "Three lights reveal reversed or missing connections in a wall socket.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Compact",
+      "Residential"
+    ]
+  },
+  {
+    "name": "Laser Distance Meter 165 ft",
+    "description": "Point and click to size up a room without a helper holding the other end.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Tape Measure 25 ft",
+    "description": "Wide blade stands out eleven feet before it bends. Magnetic tip.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Steel",
+      "Compact"
+    ]
+  },
+  {
+    "name": "Circuit Tracer",
+    "description": "Finds which breaker feeds an outlet, so there is no guessing at the panel.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Commercial"
+    ]
+  },
+  {
+    "name": "Infrared Thermometer",
+    "description": "Spots overheating breakers and bearings from a safe distance.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Insulation Resistance Tester",
+    "description": "Applies high voltage to reveal worn cable jackets before they fail.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Industrial"
+    ]
+  },
+  {
+    "name": "Stud Finder",
+    "description": "Locates framing and hidden wiring behind drywall before you drill.",
+    "category": "Testing & Measurement",
+    "tags": [
+      "Battery powered",
+      "Residential"
+    ]
+  }
+]
