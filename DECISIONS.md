@@ -23,10 +23,9 @@ I'd check slow filters on real data before adding more indexes. In one test on P
 - The AI suggested hiding partial matches whenever a product matched every word. I kept partial matches in the same list so users could see alternatives.
 - We first grouped results by whether they matched every word. That gave poor results when all matches were partial, so I switched to counting matched words.
 - The AI said each tag needed a subquery. I found that `GROUP BY` also worked. I kept one `EXISTS` per tag because it took 3 ms for two common tags against 447 ms with `GROUP BY`.
-- The AI timed only part of the search and underestimated the cost of fuzzy matching. I also turned down its suggestion to maintain a separate spelling dictionary.
+- The AI underestimated the cost of trigram matching. In one test, the full query took 636 ms with trigrams on names alone and 6.5 seconds when I included descriptions. I dropped trigrams during planning because the brief didn't ask for typo correction.
+- I found the first version of `search.py` hard to follow. I moved filtering, query parsing and ranking into separate functions so `search_products` is easier to read.
 - I replaced the AI's raw SQL for removing duplicate words with Python. It's easier to follow, though singular and plural forms can now count separately.
-- The original tests still passed when the ID tie-breaker was removed. I added checks for stable ordering across pages.
-- After I renamed a product, the seed command added it again under its old name. I now load samples only when the catalog is empty.
 
 ## What I left out and how long I spent
 
