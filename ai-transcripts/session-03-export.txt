@@ -1,0 +1,734 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · Claude Max
+ ▝▝   ▝▝   [removed: local path]
+
+▎ Talk with Claude out loud · /voice call
+
+❯ /clear                                                                        
+
+❯ read the original assignment pdf first and then review the entire project as  
+  if you were the engineer evaluating my submission                             
+                                                                                
+  pay particular attention to the evaluation criteria mentioned in the          
+  assignment, code quality, maintainability, search relevance, database         
+  queries, scalability and test coverage                                        
+                                                                                
+  look for bugs, edge cases, unnecessary complexity and anything that could be  
+  simplified or improved                                                        
+  be critical but pragmatic, keep in mind the scope of this assignment          
+                                                                                
+  prioritize your findings by severity and explain what you'd change and why    
+
+  Read 1 file, ran 8 shell commands (ctrl+o to expand)
+
+⏺ Source, tests and docs are checked; I'm now running the project against a
+  throwaway Postgres so your Compose volume stays untouched, to verify the
+  relevance and scale claims. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Tests pass (73), but waterproof returns 0 products despite being a visible
+  tag, and queries with slashes or hyphens sometimes return nothing. I'm
+  investigating those while the 500,000-product database loads, then running the
+  timings separately. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The mutation checks reveal real test gaps, since removing defer() or either id
+  tiebreaker still leaves all 73 tests passing. I'm running the timings next,
+  on their own, including skewed cases. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ A tag whose products sort late by name takes 1.9 s, since Postgres walks the
+  whole name index, against the 0.7 s worst case noted in DECISIONS.md. Next
+  I'll check the Docker path from a clean clone, the admin at scale, possible
+  fixes, and the privacy of the untracked export. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Docker works from a clean clone. Before writing this up, I'll check the "AI
+  was wrong" claims against the session 01 transcript and try the small fixes
+  I'd suggest in a scratch copy.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The suggested fixes pass all 76 tests, including three new ones that catch
+  breakages the current suite misses. I'm checking a leftover Docker volume and
+  then recording this session in CLAUDE.md. · summary
+
+⏺ Bash(docker volume ls -q; for v in $(docker volume ls -q); do docker volume
+      inspect $v --format '{{.CreatedAt}} {{json .Labels}}'; docker ps -a
+      --filter volume=$v --…)
+  ⎿  cd5409c0244a3e6932bc90fc6635935b73213c95aaf3bce887d08d0a6069381b
+     2026-12-26T14:51:49+05:00 {"com.docker.volume.anonymous":""}
+     Sat Dec 26 14:56:25 +05 2026
+  ⎿  Created ai-transcripts/session-03.md +47
+       1 +# Session 03 (Claude Code, Claude Opus 5.6)                    
+       2 +                                                               
+       3 +Prompts and responses are verbatim and in order. Tool activity 
+         +is noted in brackets. Anything removed for privacy is marked `[
+         +removed: ...]`.                                                
+       4 +                                                               
+       5 +---                                                            
+       6 +                                                               
+       7 +## Prompt 1                                                    
+       8 +                                                               
+       9 +read the original assignment pdf first and then review the enti
+         +re project as if you were the engineer evaluating my submission
+      10 +                                                               
+      11 +pay particular attention to the evaluation criteria mentioned i
+         +n the assignment, code quality, maintainability, search relevan
+         +ce, database queries, scalability and test coverage            
+      12 +                                                               
+      13 +look for bugs, edge cases, unnecessary complexity and anything 
+         +that could be simplified or improved                           
+      14 +be critical but pragmatic, keep in mind the scope of this assig
+         +nment                                                          
+      15 +                                                               
+      16 +prioritize your findings by severity and explain what you'd cha
+         +nge and why                                                    
+      17 +                                                               
+      18 +## Response 1                                                  
+      19 +                                                               
+      20 +*Messages written while working are included in order, with the
+         + tool activity between them in brackets.*                      
+      21 +                                                               
+      22 +[Tools: read the assignment PDF, all source, tests, docs and th
+         +e session 02 transcript]                                       
+      23 +                                                               
+      24 +Source, tests and docs are read. Next I'm running it, because a
+         +n evaluator would, and I want relevance and scale claims checke
+         +d rather than assumed. I'll use a throwaway Postgres so your Co
+         +mpose volume isn't touched.                                    
+      25 +                                                               
+      26 +[Tools: started a temporary Postgres 17; 73 tests passed; tried
+         + 54 searches on the sample data; looked through the transcript 
+         +exports]                                                       
+      27 +                                                               
+      28 +Tests pass (73), and two relevance problems have already shown 
+         +up: `waterproof` finds 0 products even though it's a visible ta
+         +g, and slashes or hyphens in a query can return nothing. I'll d
+         +ig into those while the 500,000-product database loads separate
+         +ly, then run the timings on their own so the load doesn't skew 
+         +them.                                                          
+      29 +                                                               
+      30 +[Tools: loaded 500,000 products; compared tags and categories w
+         +ith text search; broke the search code in four ways in scratch 
+         +copies to see if the tests notice]                             
+      31 +                                                               
+      32 +The mutation checks show real test gaps: removing `defer()` or 
+         +either `id` tiebreaker leaves all 73 tests passing. Now the tim
+         +ings, run alone, including skewed cases that evenly generated d
+         +ata wouldn't expose.                                           
+      33 +                                                               
+      34 +[Tools: timed 15 kinds of page at 500,000 products and read a q
+         +uery plan]                                                     
+      35 +                                                               
+      36 +I found a slow case: a tag whose products all sort late by name
+         + takes 1.9 s, because Postgres walks the whole name index. `DEC
+         +ISIONS.md` says the worst found was 0.7 s. The last checks are 
+         +the README's Docker path from a clean clone, the admin at scale
+         +, possible fixes, and the privacy of the untracked export.     
+      37 +                                                               
+      38 +[Tools: ran the README's Docker steps and tests in a fresh clon
+         +e; timed the admin; scanned the session 02 export and the Git h
+         +istory for personal details]                                   
+      39 +                                                               
+      40 +Docker works from a clean clone. Before writing this up, I'll c
+         +heck the "AI was wrong" claims against the session 01 transcrip
+         +t and try the small fixes I'd suggest in a scratch copy.       
+     … +7 lines (ctrl+o to expand)
+
+⏺ Bash(docker volume rm
+      cd5409c0244a3e6932bc90fc6635935b73213c95aaf3bce887d08d0a6069381b
+      >/dev/null && docker volume ls -q
+      cd [removed: local path])
+  ⎿  ?? ai-transcripts/session-02-export.txt
+     ?? ai-transcripts/session-03.md
+     0
+  ⎿  Updated ai-transcripts/session-03.md +69
+       45 
+       46  [Tools: checked the leftover volume, wrote this file; no proje
+           ct code changed]
+       47 
+       48 +**I'd invite you to the interview.** The code is small, clear 
+          +and works from a clean clone with Docker: all 73 tests pass, a
+          +nd no input I tried caused an error page. The main weaknesses 
+          +are search relevance and a few claims in the docs that don't f
+          +ully hold.                                                    
+       49 +                                                              
+       50 +I haven't changed any project code.                           
+       51 +                                                              
+       52 +## Fix before submitting                                      
+       53 +                                                              
+       54 +1. **Time spent is still `TODO`** (`DECISIONS.md:39`). The bri
+          +ef asks for it.                                               
+       55 +2. **`session-02-export.txt` contains your username.** It has 
+          +10 paths starting with `/Users/<you>/`, plus temporary folder 
+          +paths. Replace them with `[removed: local path]` before commit
+          +ting. I found no such paths in the committed history.         
+       56 +3. **There is no Git remote yet**, and the brief asks for a pu
+          +blic repo.                                                    
+       57 +                                                              
+       58 +## High                                                       
+       59 +                                                              
+       60 +**4. Searching for a tag or category name often fails.** This 
+          +is the first thing I'd notice as an evaluator:                
+       61 +                                                              
+       62 +| Search | Finds | Products with that tag or category |       
+       63 +|---|---|---|                                                 
+       64 +| `waterproof` | 0 | 11 |                                     
+       65 +| `indoor` | 0 | 27 |                                         
+       66 +| `cordless` | 1 | 6 |                                        
+       67 +| `fasteners` | 0 | 9 |                                       
+       68 +                                                              
+       69 +You list this as left out, but it works against the main goal 
+          +of finding products without knowing their name.               
+       70 +                                                              
+       71 +**What I'd change:** when a search word matches a tag or categ
+          +ory, show a link such as "Filter by tag: Waterproof". That nee
+          +ds no index or schema change. Adding tags to the search column
+          + would rank better, but a generated column can't read other ta
+          +bles, so it needs triggers or sync code.                      
+       72 +                                                              
+       73 +**5. "The worst I found" isn't the worst case** (`DECISIONS.md
+          +:22`). I gave a tag only to the 3,000 products that come last 
+          +by name, and browsing that tag took **1.9 s**, against the 0.7
+          + s you state. Postgres expects the tag to be spread evenly, so
+          + it walks the name index and checks 497,000 products. Your gen
+          +erated tags are random, so your test couldn't show this. My ot
+          +her timings were broadly in line with yours, though 28 common 
+          +words took 1.0 s here.                                        
+       74 +                                                              
+       75 +**What I'd change:** only the document. Add this case as a kno
+          +wn limit. It's an extreme example and doesn't justify more cod
+          +e.                                                            
+       76 +                                                              
+       77 +## Medium                                                     
+       78 +                                                              
+       79 +**6. Slashes hide matches** (`search.py:14`). `metal/pipe` and
+          + `indoor/outdoor` find nothing.                               
+       80 +- **In the search text:** use `[-/]` instead of `-` in the pat
+          +tern. I tested this: all existing tests pass and sizes like `1
+          +/2` still work.                                               
+       81 +- **In a description:** Postgres stores "indoor/outdoor" as on
+          +e word, so searching `outdoor` misses it. No sample product ha
+          +s this, so I'd only document it.                              
+       82 +- **In sizes:** `12-2` doesn't find `12/2`, and `1/2-inch` doe
+          +sn't find `1/2 in`. I'd document that too.                    
+       83 +                                                              
+       84 +**7. Tests miss three deliberate choices.** I removed each of 
+          +these in turn and all 73 tests still passed:                  
+     … +32 lines (ctrl+o to expand)
+
+⏺ I'd invite you to the interview. The code is small, clear and works from a
+  clean clone with Docker: all 73 tests pass, and no input I tried caused an
+  error page. The main weaknesses are search relevance and a few claims in the
+  docs that don't fully hold.
+
+  I haven't changed any project code.
+
+  Fix before submitting
+
+  1. Time spent is still TODO (DECISIONS.md:39). The brief asks for it.
+  2. session-02-export.txt contains your username. It has 10 paths starting with
+     /Users/<you>/, plus temporary folder paths. Replace them with [removed: 
+     local path] before committing. I found no such paths in the committed
+     history.
+  3. There is no Git remote yet, and the brief asks for a public repo.
+
+  High
+
+  4. Searching for a tag or category name often fails. This is the first thing
+  I'd notice as an evaluator:
+
+  ┌────────────┬───────┬────────────────────────────────────┐
+  │   Search   │ Finds │ Products with that tag or category │
+  ├────────────┼───────┼────────────────────────────────────┤
+  │ waterproof │ 0     │ 11                                 │
+  ├────────────┼───────┼────────────────────────────────────┤
+  │ indoor     │ 0     │ 27                                 │
+  ├────────────┼───────┼────────────────────────────────────┤
+  │ cordless   │ 1     │ 6                                  │
+  ├────────────┼───────┼────────────────────────────────────┤
+  │ fasteners  │ 0     │ 9                                  │
+  └────────────┴───────┴────────────────────────────────────┘
+
+  You list this as left out, but it works against the main goal of finding
+  products without knowing their name.
+
+  What I'd change: when a search word matches a tag or category, show a link
+  such as "Filter by tag: Waterproof". That needs no index or schema change.
+  Adding tags to the search column would rank better, but a generated column
+  can't read other tables, so it needs triggers or sync code.
+
+  5. "The worst I found" isn't the worst case (DECISIONS.md:22). I gave a tag
+  only to the 3,000 products that come last by name, and browsing that tag took
+  1.9 s, against the 0.7 s you state. Postgres expects the tag to be spread
+  evenly, so it walks the name index and checks 497,000 products. Your generated
+  tags are random, so your test couldn't show this. My other timings were
+  broadly in line with yours, though 28 common words took 1.0 s here.
+
+  What I'd change: only the document. Add this case as a known limit. It's an
+  extreme example and doesn't justify more code.
+
+  Medium
+
+  6. Slashes hide matches (search.py:14). metal/pipe and indoor/outdoor find
+  nothing.
+  - In the search text: use [-/] instead of - in the pattern. I tested this: all
+    existing tests pass and sizes like 1/2 still work.
+  - In a description: Postgres stores "indoor/outdoor" as one word, so searching
+    outdoor misses it. No sample product has this, so I'd only document it.
+  - In sizes: 12-2 doesn't find 12/2, and 1/2-inch doesn't find 1/2 in. I'd
+    document that too.
+
+  7. Tests miss three deliberate choices. I removed each of these in turn and
+  all 73 tests still passed:
+  - .defer("search_vector")
+  - the id tiebreaker when ranking; test_equal_ranks_are_ordered_by_id passes
+    without it
+  - the id tiebreaker when sorting by name
+
+  Without the tiebreakers, products can repeat or disappear between pages. I
+  tried three short tests: two cover these gaps, and one covers the slash fix.
+
+  8. Matching any word brings in weak results.
+  - "protect eyes when grinding" lists EMT Conduit first and never finds Safety
+    Glasses, whose description doesn't mention eyes.
+  - The README's first example lists Claw Hammer second, because of its
+    "shock-absorbing grip".
+
+  I'd keep the rule, since the alternative is often no results. I'd add
+  "protects eyes" to the Safety Glasses description and say in DECISIONS.md that
+  lower results can be loose.
+
+  9. One "AI was wrong" item is unfair (DECISIONS.md:29). It blames the AI for
+  ranking by "every word or not", but the transcript shows you approved that
+  rule: "lets go with every word first then any word". Evaluators read both. I'd
+  write: "We agreed on this rule, testing showed it was weak, and I changed
+  it." That's also a better story.
+
+  Low
+
+  - Outdated plan: IMPLEMENTATION_PLAN.md:44 still describes the old ranking.
+    Add a line at the top saying that DECISIONS.md replaces it.
+  - Possible simplification: CappedPaginator.get_page exists only so that page 0
+    or -5 goes to the first page instead of the last. I'd delete those 8 lines,
+    use Django's default and update the two test cases.
+
+  What I'd leave alone
+
+  - Structure: the split into form, search, paginator and view is easy to follow
+    and extend.
+  - Queries: one EXISTS per tag, the capped count and the generated column all
+    hold up. The number of queries stays constant.
+  - Admin: pages took 0.14 to 0.34 s at 500,000 products.
+
+  Interview preparation
+
+  Expect to be asked to extend it. Likely topics are searching tags as text (4),
+  typo tolerance and result counts per filter. Also be ready to explain why
+  "pipe pipes" counts as two words, and why the slow case in 5 happens.
+
+  I saved this review in ai-transcripts/session-03.md, uncommitted, because your
+  rules ask for every session to be recorded.
+
+  Shall I apply 5 to 9 and the two low items? They're small. For 4, do you want
+  the filter link, or to keep it left out and explain why? I'd add the link.
+
+✻ Cogitated for 5m 46s · done 2:56 PM
+
+※ recap: Your Django catalog submission is reviewed, with no project code changed. Next, decide whether I apply the small fixes to docs, slash searches, tests and sample data, and whether tag searches get a filter link: ai-transcripts/session-03.md.
+
+❯ lets go ahead with 5-9 and update the implementation plan                     
+                                                                                
+  regarding 4 i dont think we need to expand the scope                          
+  keep the current pagination behaviour                                         
+
+⏺ I'll apply 5 to 9 and update the plan. Tag and category search stays out, and
+  pagination.py stays as it is. Code, data and tests come first.
+
+⏺ Bash(cd [removed: local path]
+      docker run -d --rm --name fix-pg -e POSTGRES_DB=catalog -e
+      POSTGRES_USER=catalog -e POSTGRES_PASSWORD=[removed: local password] -p 5…)
+  ⎿   catalog/data/products.json   |  2 +-
+      catalog/search.py            |  6 +++---
+      catalog/tests/test_search.py | 20 ++++++++++++++++++++
+     … +47 lines (ctrl+o to expand)
+  ⎿  Updated catalog/search.py +3 -3
+       9 
+      10  from .models import SEARCH_CONFIG, Product
+      11 
+      12 -# Split on spaces, and on hyphens between letters so that "heav
+         -y-duty" also finds                                             
+      13 -# "heavy duty". Sizes such as "12-2" and "1/2" stay whole.     
+      14 -WORD_SEPARATOR = re.compile(r"\s+|(?<=[^\W\d])-(?=[^\W\d])")   
+      12 +# Split on spaces, and on hyphens and slashes between letters, 
+         +so that "heavy-duty"                                           
+      13 +# also finds "heavy duty". Sizes such as "12-2" and "1/2" stay 
+         +whole.                                                         
+      14 +WORD_SEPARATOR = re.compile(r"\s+|(?<=[^\W\d])[-/](?=[^\W\d])")
+      15 
+      16 
+      17  def search_products(query="", category=None, tags=()):
+  ⎿  Updated catalog/data/products.json +1 -1
+      764    },
+      765    {
+      766      "name": "Safety Glasses",
+      767 -    "description": "Clear wraparound lenses stop flying chips 
+          -and dust. Fog-free coating.",                                 
+      767 +    "description": "Clear wraparound lenses protect your eyes 
+          +from flying chips and dust. Fog-free coating.",               
+      768      "category": "Safety Gear",
+      769      "tags": []
+      770    },
+  ⎿  Updated catalog/tests/test_search.py +20
+      79      [
+      80          ("Metal  PIPE metal", ["metal", "pipe"]),
+      81          ("heavy-duty", ["heavy", "duty"]),
+      82 +        ("indoor/outdoor", ["indoor", "outdoor"]),             
+      83          ("12-2 1/2 3.5", ["12-2", "1/2", "3.5"]),
+      84          ("   ", []),
+      85      ],
+     ...
+      101      assert list(search_products("hammer")) == products
+      102 
+      103 
+      104 +def test_order_always_ends_with_id():                         
+      105 +    """Checks the query itself, because equal rows often come 
+          +back in ID order by luck."""                                  
+      106 +    assert search_products("hammer").query.order_by[-1] == "id
+          +"                                                             
+      107 +    assert search_products().query.order_by[-1] == "id"       
+      108 +                                                              
+      109 +                                                              
+      110 +@pytest.mark.parametrize("query", ["", "hammer"])             
+      111 +def test_search_vector_is_not_loaded(make_product, query):    
+      112 +    make_product("Hammer")                                    
+      113 +                                                              
+      114 +    assert "search_vector" in search_products(query)[0].get_de
+          +ferred_fields()                                               
+      115 +                                                              
+      116 +                                                              
+      117  @pytest.mark.parametrize("query", ["heavy-duty", "heavy duty"]
+           )
+      118  def test_hyphens_between_words_do_not_matter(make_product, que
+           ry):
+      119      make_product("Heavy-duty cord")
+     ...
+      122      assert len(search_products(query)) == 2
+      123 
+      124 
+      125 +def test_slashes_between_words_split_the_query(make_product): 
+      126 +    make_product("Outdoor light")                             
+      127 +                                                              
+      128 +    assert names(search_products("indoor/outdoor")) == ["Outdo
+          +or light"]                                                    
+      129 +                                                              
+      130 +                                                              
+      131  @pytest.mark.parametrize("size", ["12-2", "12/2", "1/2", "3.5"
+           ])
+      132  def test_sizes_are_matched_whole(make_product, size):
+      133      make_product(f"Cable {size}")
+  ⎿  (timeout 3m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 78 tests pass and the new ones fail when their code is removed. A side
+  effect of the slash change slipped past my review, so I'm checking it while I
+  update the docs. · summary
+
+⏺ Bash(cd [removed: local path]
+      export POSTGRES_PORT=5544 PYTHONDONTWRITEBYTECODE=1…)
+  ⎿  indoor/outdoor False
+     outdoor False
+     indoor False
+     … +61 lines (ctrl+o to expand)
+  ⎿  Updated DECISIONS.md +8 -4
+      2 
+      3  ## How I read the open requirements
+      4 
+      5 -- **"Don't know its exact name":** people describe what they nee
+        -d, so a product matches if it contains *any* word, in any form (
+        -drill, drills). Products with the *most* matching words come fir
+        -st, then the best ranked. Common words ("the") don't count, and 
+        -a repeated word counts once.                                    
+      5 +- **"Don't know its exact name":** people describe what they nee
+        +d, so a product matches if it contains *any* word, in any form (
+        +drill, drills). Products with the *most* matching words come fir
+        +st, then the best ranked. Common words ("the") don't count, and 
+        +a repeated word counts once. The cost is that results further do
+        +wn can be only loosely related.                                 
+      6  - **Search by description:** the brief also mentions a name, so
+         products have one. It's searched too, and counts for more.
+      7  - **Filters:** one category at a time. A product must have *all*
+          selected tags.
+      8  - **No search text:** all products by name. Invalid input shows
+         a message and no products.
+     ...
+      19 
+      20  ## At 500,000 products
+      21 
+      22 -I loaded 500,000 generated products and timed full page respons
+         -es on a laptop (Postgres 14, warm cache, median of 7): rare wor
+         -d **8 ms**, common word with 62,000 matches **80 ms**, word in 
+         -almost every product **100 ms**, two common tags **10 ms**, two
+         - rare tags **30 ms**, search + category + two tags **110 ms**, 
+         -no search **8 ms**. The worst I found, 30 common words in one s
+         -earch, took **0.7 s**.                                         
+      22 +I loaded 500,000 generated products and timed full page respons
+         +es on a laptop (Postgres 14, warm cache, median of 7): rare wor
+         +d **8 ms**, common word with 62,000 matches **80 ms**, word in 
+         +almost every product **100 ms**, two common tags **10 ms**, two
+         + rare tags **30 ms**, search + category + two tags **110 ms**, 
+         +no search **8 ms**. The slowest search I found, 30 common words
+         +, took **0.7 s**.                                              
+      23 
+      24 -The design stays the same. Queries use the indexes, except when
+         - a search matches over a third of the catalog and Postgres corr
+         -ectly reads the whole table. The cost to watch is ranking, whic
+         -h grows with the number of matches. If it became too slow, I'd 
+         -rank only a limited set of matches, then consider a search engi
+         -ne. Real text is more varied than generated text, so I'd measur
+         -e again with it.                                               
+      24 +The design stays the same. Queries use the indexes, except when
+         + a search matches over a third of the catalog and Postgres corr
+         +ectly reads the whole table. One kind of browsing is slow: a ta
+         +g used only by the 3,000 products that come last by name took *
+         +*1.9 s** (Postgres 17 in Docker), because Postgres expects tags
+         + to be spread evenly and walks the name index to find them. It'
+         +s an extreme case, so I left it.                               
+      25 
+      26 +The other cost to watch is ranking, which grows with the number
+         + of matches. If it became too slow, I'd rank only a limited set
+         + of matches, then consider a search engine. Real text is more v
+         +aried than generated text, so I'd measure again with it.       
+      27 +                                                               
+      28  ## Where the AI was wrong or overruled
+      29 
+      30  - **Overruled:** it wanted loose matches only when nothing matc
+          hed exactly. They're now shown together, best matches first.
+      29 -- **Wrong:** it ranked only by "has every word or not", so "pro
+         -tect wires from rain" listed a wire stripper first. We now coun
+         -t matching words.                                              
+      31 +- **Corrected together:** we agreed to rank by "has every word 
+         +or not". Testing showed it was weak ("protect wires from rain" 
+         +listed a wire stripper first), so I changed it to count matchin
+         +g words.                                                       
+      32  - **Overruled:** it used raw SQL to spot repeated words. Plain
+          Python is simpler; the cost is that "pipe pipes" counts as two
+          words.
+      33  - **Overruled:** its typo handling grew into a separate word li
+          st. I cut it, because typos aren't in the brief.
+      34  - **Wrong:** it said filtering by several tags needs a subquery
+           per tag. `GROUP BY` also works; timing settled it.
+     ...
+      38 
+      39  Typo tolerance, partial words, synonyms and semantic search, se
+          arching tag names as text, product pages, an API, login, autoco
+          mplete, counts per filter and caching.
+      40 
+      41 +Known gaps: a description that says "indoor/outdoor" isn't foun
+         +d by either word, because Postgres stores it as one. Sizes must
+         + be written the same way: "12-2" doesn't find "12/2".          
+      42 +                                                               
+      43  **Time spent:** TODO
+  ⎿  Updated IMPLEMENTATION_PLAN.md +7 -3
+      1  # Implementation plan
+      2 
+      3 +**Status:** built. The plan is kept in line with the code where 
+        +a decision changed; `DECISIONS.md` has the reasons and the final
+        + measurements.                                                  
+      4 +                                                                
+      5  Decisions and working rules are in `CLAUDE.md`. Do the steps in
+         order and commit after each one. A step is done when its check p
+         asses.
+      6 
+      7  ## 0. Start of the session
+     ...
+      43 
+      44  1. Filter by category, and add one `EXISTS` per tag.
+      45  2. With no search text, order by name, then ID.
+      44 -3. With search text, keep products matching any word. Order by 
+         -"contains every word", then rank, then ID.                     
+      46 +3. With search text, keep products matching any word. Order by 
+         +the number of distinct words matched, then rank, then ID. (Firs
+         +t planned as "contains every word", then changed after testing.
+         +)                                                              
+      47 +4. Split the search text on spaces, and on hyphens and slashes 
+         +between letters. Sizes such as "1/2" stay whole.               
+      48 
+      49  Don't load `search_vector` with the results, because it's large
+           and never displayed.
+      50 
+     ...
+      52 
+      53  - a match in the name only, and in the description only
+      54  - word forms (drill/drills) and word order
+      52 -- every-word matches ranked above any-word matches, including w
+         -hen the words are split between name and description           
+      55 +- products matching more words ranked first, including when the
+         + words are split between name and description; repeated words c
+         +ount once                                                      
+      56  - name matches ranked above description matches
+      57 +- the order always ends with the ID, and `search_vector` isn't 
+         +loaded                                                         
+      58  - several tags, and search + category + tags together
+      59  - searches with only common words ("the") or only punctuation
+      60 
+     ...
+       96 
+       97  From the planning session, for the AI section:
+       98 
+       95 -- Overruled: the AI wanted looser matches only when nothing ma
+          -tched exactly. They're now shown together, exact matches first
+          -.                                                             
+       99 +- Overruled: the AI wanted looser matches only when nothing ma
+          +tched exactly. They're now shown together, best matches first.
+      100  - Overruled: the AI's typo handling grew to a word list with L
+           evenshtein. It was cut because typos aren't a requirement.
+      101  - Wrong: it said many-to-many tags need a subquery per tag. `G
+           ROUP BY / HAVING` also works; `EXISTS` was chosen after timing
+            both.
+      102  - Wrong: it suggested that any-word matching with name trigram
+           s would be affordable at scale. Timing the full query showed 6
+           36 ms.
+  ⎿  (timeout 2m)
+
+⏺ It fits, but with small type and margins. Checking a more normal layout too.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ One page at 10 pt; at 11 pt it was already two pages before my edits, so I'm
+  leaving it there. Now I'm committing, recording this turn and cleaning up.
+
+⏺ Bash(cd [removed: local path]
+      docker rm -f -v fix-pg >/dev/null; rm -rf
+      [removed: temporary path]/{chk,chrome,d.html,d11…)
+  ⎿  af57243 Add project review session transcript
+     4270f8a Document known search limits and bring the plan in line with t
+     he code
+     … +15 lines (ctrl+o to expand)
+  ⎿  Updated ai-transcripts/session-03.md +51
+      114  I saved this review in `ai-transcripts/session-03.md`, uncommi
+           tted, because your rules ask for every session to be recorded.
+      115 
+      116  **Shall I apply 5 to 9 and the two low items?** They're small.
+            For 4, do you want the filter link, or to keep it left out an
+           d explain why? I'd add the link.
+      117 +                                                              
+      118 +---                                                           
+      119 +                                                              
+      120 +## Prompt 2                                                   
+      121 +                                                              
+      122 +lets go ahead with 5-9 and update the implementation plan     
+      123 +                                                              
+      124 +regarding 4 i dont think we need to expand the scope          
+      125 +keep the current pagination behaviour                         
+      126 +                                                              
+      127 +## Response 2                                                 
+      128 +                                                              
+      129 +*Messages written while working are included in order, with th
+          +e tool activity between them in brackets.*                    
+      130 +                                                              
+      131 +I'll apply 5 to 9 and update the plan. Tag and category search
+          + stays out, and `pagination.py` stays as it is. Code, data and
+          + tests come first.                                            
+      132 +                                                              
+      133 +[Tools: started a temporary Postgres 17; changed search.py, th
+          +e sample data and the tests; 78 tests passed; removed each pro
+          +tected line in scratch copies to confirm the new tests fail]  
+      134 +                                                              
+      135 +All 78 tests pass, and the new ones fail when I remove what th
+          +ey protect. The slash change has a side effect I missed in the
+          + review, so I'm confirming it while I update the docs and chec
+          +k that `DECISIONS.md` still fits on one page.                 
+      136 +                                                              
+      137 +[Tools: confirmed the side effect; updated DECISIONS.md and IM
+          +PLEMENTATION_PLAN.md; printed DECISIONS.md to PDF]            
+      138 +                                                              
+      139 +It fits, but with small type and margins. Checking a more norm
+          +al layout too.                                                
+      140 +                                                              
+      141 +[Tools: printed the old and new versions of DECISIONS.md at 11
+          + pt]                                                          
+      142 +                                                              
+      143 +One page at 10 pt; at 11 pt it was already two pages before my
+          + edits, so I'm leaving it there. Now I'm committing, recording
+          + this turn and cleaning up.                                   
+      144 +                                                              
+      145 +[Tools: three commits; removed the temporary database and file
+          +s; updated this file, commit]                                 
+      146 +                                                              
+      147 +Items 5 to 9 are done, the implementation plan matches the cod
+          +e, and all 78 tests pass. Tag and category search stays out of
+          + scope, and pagination is unchanged.                          
+      148 +                                                              
+      149 +| Item | Change |                                             
+      150 +|---|---|                                                     
+      151 +| 5. Slow case | `DECISIONS.md` now includes the 1.9 s tag exa
+          +mple and why it happens |                                     
+      152 +| 6. Slashes | `metal/pipe` and `indoor/outdoor` are now searc
+          +hed as two words; sizes like `1/2` stay whole |               
+      153 +| 7. Test gaps | New tests cover both `id` tiebreakers and `.d
+          +efer("search_vector")`; each fails when I remove what it prote
+          +cts |                                                         
+     … +14 lines (ctrl+o to expand)
+
+⏺ Two containers and a volume have appeared that I didn't create. They look like
+  your own docker compose up, so I'm only looking, not touching them.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Items 5 to 9 are done, the implementation plan matches the code, and all 78
+  tests pass. Tag and category search stays out of scope, and pagination is
+  unchanged.
+
+  ┌────────────┬────────────────────────────────────────────────────────────┐
+  │    Item    │                           Change                           │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ 5. Slow    │ DECISIONS.md now includes the 1.9 s tag example and why it │
+  │ case       │  happens                                                   │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ 6. Slashes │ metal/pipe and indoor/outdoor are now searched as two      │
+  │            │ words; sizes like 1/2 stay whole                           │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ 7. Test    │ New tests cover both id tiebreakers and                    │
+  │ gaps       │ .defer("search_vector"); each fails when I remove what it  │
+  │            │ protects                                                   │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ 8. Weak    │ "protect eyes when grinding" now lists Safety Glasses      │
+  │ results    │ first; DECISIONS.md says lower results can be loose        │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ 9. AI      │ The ranking item now says we agreed on the rule and you    │
+  │ section    │ changed it after testing                                   │
+  ├────────────┼────────────────────────────────────────────────────────────┤
+  │ Plan       │ Describes the current ranking and word splitting, and is   │
+  │            │ marked as built                                            │
+  └────────────┴────────────────────────────────────────────────────────────┘
+
+  One side effect of 6 that I missed in the review: if a description literally
+  says "indoor/outdoor", searching for indoor/outdoor used to find it and now
+  doesn't. Searching for either word alone never did. No sample product is
+  affected, and it's listed under known gaps in DECISIONS.md. A full fix means
+  changing the search column and adding a migration, which I'd skip for this
+  scope.
+
+  DECISIONS.md fits on one A4 page at 10 pt, but it's full. If you add more than
+  the time spent, cut something.
+
+  I committed the changes in small steps, along with the session 03 transcript.
+  The app you just started with Docker Compose already has the new code and
+  sample data. That last check and this paragraph aren't in the transcript yet,
+  so your /export of this session will be the complete record.
+
+  Left for you
+  1. Fill in Time spent in DECISIONS.md.
+  2. Remove the local paths from ai-transcripts/session-02-export.txt, then
+     commit it. I left that file alone. I can do it if you like.
+  3. Create the public GitHub repo and push.
+
+✻ Brewed for 1m 45s · done 3:04 PM
+
+※ recap: The Django product catalog take-home is built, and the review fixes are committed with all 78 tests passing. Next, fill in the time spent in DECISIONS.md; still waiting: removing local paths from ai-transcripts/session-02-export.txt, which I can do if you agree.
