@@ -267,3 +267,132 @@ Colima is installed but stopped. It's set to 2 CPUs, 4 GB of memory and up to 20
 I updated `DECISIONS.md` with the new rule and timings, and it still fits on one page. The time spent, your `/export` and pushing to GitHub are still yours to do.
 
 **Shall I create that Docker config and start Colima?**
+
+---
+
+## Prompt 4
+
+looking at search.py i feel like its getting a bit too complicated
+can we simplify it and get rid of the raw sql using django orm only? ideally without losing the current ranking behaviour and performance
+
+also lets consider splitting search_products into smaller functions with clear 
+show me a few alternatives with actual code examples and tradeoffs before changing anything
+
+## Response 4
+
+*Messages written while working are included in order, with the tool activity between them in brackets.*
+
+I'll leave the repo alone and try the candidates in a scratch copy, so the tradeoffs I show you are measured. The timings need the 500,000-product database again.
+
+[Tools: loaded 500,000 products into a temporary Postgres; ran two ORM-only versions against the tests in a scratch clone]
+
+Option 2 passes every behaviour test; its one failure is the query-count test, because it runs one query fewer. Option 1 loses the "pipe Pipes" case, as expected. Now a stricter check: the exact result order across many random searches, plus timings.
+
+[Tools: compared the result order on 1,500 random searches; timed each version]
+
+Both hold up, each with a specific cost. I'll run the exact code I'm about to show you, including a custom QuerySet version for the split, so nothing in the comparison is untested.
+
+[Tools: ran the tests with both ways of splitting the code; re-timed; deleted the scratch clone and database; updated this file, commit; no project code changed]
+
+Yes, the raw SQL can go. It does only one job: making sure repeats like "pipe Pipes" count once. There are two separate decisions here: how to count terms, and how to split the function. I tested the code below in a scratch copy and haven't changed the project code.
+
+## 1. Counting terms without raw SQL
+
+**Option A: remove repeats in Python**
+
+```python
+def split_words(query):
+    words = WORD_SEPARATOR.split(query.lower())
+    return list(dict.fromkeys(word for word in words if word))
+
+def match_and_rank(products, words):
+    terms = [SearchQuery(word, config=SEARCH_CONFIG) for word in words]
+    any_term = reduce(operator.or_, terms)
+    matched_terms = sum(Case(When(search_vector=term, then=1), default=0) for term in terms)
+    return products.filter(search_vector=any_term).order_by(
+        matched_terms.desc(), SearchRank(F("search_vector"), any_term).desc(), "id"
+    )
+```
+
+Stop words need no code, because they never match and so add 0. "pipe PIPE" counts once, but "pipe pipes" counts twice, because Python doesn't know they're the same word.
+
+**Option B: let Postgres count the missing terms (my pick)**
+
+```python
+def match_and_rank(products, words):
+    any_word = reduce(operator.or_, (SearchQuery(word, config=SEARCH_CONFIG) for word in words))
+    return products.filter(search_vector=any_word).order_by(
+        missing_terms(words), SearchRank(F("search_vector"), any_word).desc(), "id"
+    )
+
+def missing_terms(words):
+    """How many distinct query terms a product lacks. Postgres drops stop words and repeats."""
+    query_terms = SearchVector(Value(" ".join(words)), config=SEARCH_CONFIG)
+    product_terms = Func(F("search_vector"), function="tsvector_to_array")
+    missing = Func(query_terms, product_terms, function="ts_delete")
+    return Func(missing, function="length", output_field=IntegerField())
+```
+
+It takes the query's terms, removes those the product has, and counts what's left. Fewest missing is the same as most matched.
+
+| | Now | A: Python | B: missing terms |
+|---|---|---|---|
+| Raw SQL / extra query | yes / yes | no / no | no / no |
+| "pipe pipes" counts once | yes | **no** | yes |
+| Different order, 1,500 random searches* | – | 118 | 11 |
+| Common word (62,000 matches) | 71 ms | 68 ms | 81 ms |
+| 4 common words | 89 ms | 87 ms | 118 ms |
+| Word in almost every product | 96 ms | 94 ms | **187 ms** |
+| 29 common words | 698 ms | 697 ms | 672 ms |
+| Easy to explain | hardest | easiest | needs a sentence on `ts_delete` |
+
+\* On the 108 sample products; half of the searches had repeats added on purpose. Times are for the count and page queries at 500,000 products.
+
+The 11 differences in B that I looked at contain sizes or codes such as "4-1/2" or "10-Circuit". Postgres stores those as several terms, so they count as more than one.
+
+**I'd go with B.** It keeps the behaviour you asked for last time, and only very broad searches get slower. If simple code matters more to you than "pipe pipes", choose A.
+
+## 2. Splitting `search_products`
+
+Your message cut off after "with clear", so I assumed you meant clear responsibilities.
+
+**Option A: small functions in `search.py` (my pick)**
+
+```python
+def search_products(query="", category=None, tags=()):
+    products = (
+        Product.objects.select_related("category").prefetch_related("tags").defer("search_vector")
+    )
+    products = filter_products(products, category, tags)
+    words = split_words(query)
+    if not words:
+        return products.order_by("name", "id")
+    return match_and_rank(products, words)
+
+def filter_products(products, category, tags): ...  # category, and one EXISTS per tag
+def split_words(query): ...                         # spaces, and hyphens between letters
+def match_and_rank(products, words): ...            # any word, then the three-part order
+def missing_terms(words): ...                       # the count above
+```
+
+- **Pros:** it reads top to bottom, everything about search stays in one file, and the view doesn't change.
+- **Cons:** the functions pass `products` along.
+
+**Option B: a custom QuerySet**
+
+```python
+class ProductQuerySet(models.QuerySet):
+    def with_all_tags(self, tags): ...
+    def search(self, query): ...
+
+Product.objects.filter(category=category).with_all_tags(tags).search(query)
+```
+
+- **Pros:** a common Django pattern that chains well and can be reused in the admin or an API.
+- **Cons:** it adds a file and ties the model to search code, for a single caller today.
+
+**Option C: keep one function.** Without the raw SQL it would be about 25 lines of code. It's the fewest pieces, but filtering, matching and ranking stay mixed together.
+
+**I'd go with A.** With B for counting, `search.py` goes from 80 lines to about 60 including comments, and it runs one query fewer per search. The existing tests passed with both A and B here, apart from the ones I'd have to change: the `distinct_terms` test goes away, and the expected number of queries drops from 8 to 7.
+
+**Shall I go ahead with B for counting and A for the split?** I'd then re-time the full pages and update `DECISIONS.md`. The Docker config is also still waiting for your OK.
