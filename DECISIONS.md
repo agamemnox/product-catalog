@@ -14,13 +14,9 @@ I use a generated column so Postgres can reuse the processed text across searche
 
 ## What I'd change at 500,000 products
 
-I'd keep Postgres and the 1,000-result cap. With 500,000 generated products, a search with a category and two tags took 110 ms for the full page (median of seven runs on Postgres 14).
+I'd keep the 1,000-result cap to avoid counting every match. I tested a search with a category and two tags on 500,000 generated products. The full page took 110 ms (median of seven runs on Postgres 14).
 
-One tag filter took 1.9 seconds on Postgres 17. Only the last 3,000 products in alphabetical order had that tag, so Postgres scanned almost the entire name index. I'd check query plans for slow filters on real data before changing the indexes.
-
-For production, I'd serve Django with Gunicorn, run migrations once per release and leave sample data out of the deployment.
-
-These timings are for one request at a time. I'd test concurrent searches and track p95 response time, CPU usage and open database connections. If the web server hits its CPU limit while Postgres has spare capacity, I'd add more web servers. If connections approach the Postgres limit, I'd use PgBouncer for connection pooling.
+I'd check slow filters on real data before adding more indexes. In one test on Postgres 17, I tagged only the last 3,000 products in alphabetical order. Filtering took 1.9 seconds because Postgres scanned almost the entire name index.
 
 ## Where the AI was wrong or I overruled it
 
