@@ -1,33 +1,35 @@
 # Decisions
 
-## How search works
+## How I interpreted the requirements
 
-I wanted someone to find fish tape by typing `pulling cables through walls`. That's why I search descriptions as well as names.
+People may know what a product does without knowing its name. I search names and descriptions for any of the words they enter. Products matching more words come first. I break ties using Postgres ranking, with more weight on the name.
 
-At first, I gave priority to products that matched every word. When I tried `protect wires from rain`, nothing matched all three words. A wire stripper came first because “wire” was in its name.
+Users can choose one category and any number of tags. Products must have all the selected tags. With no search text, I apply the filters and sort by name.
 
-Now I include products that match any word and put those with the most matches first. EMT conduit now comes first because it matches both “protect” and “wires”. To break ties, I use the Postgres ranking with more weight on the product name.
+## What I chose and why
 
-I let users filter by one category and any number of tags. Products must have all the selected tags. If the search box is empty, I apply the filters and sort by name.
+I chose Postgres full-text search for ranking and matching different forms of a word. That would take extra work with `icontains`, and Elasticsearch would add another service to keep in sync.
 
-## Why I chose Postgres
+I use a generated column so Postgres can reuse the processed text across searches. A GIN index speeds up lookups. I used a simple GET form so users can share a search by copying its URL.
 
-Full-text search handles word forms like “drill” and “drilling” and ranks results. A simple `icontains` search can't do both. Elasticsearch would add another service to keep in sync.
+## What I'd change at 500,000 products
 
-Postgres keeps the search column up to date. I added a GIN index to find matches quickly and capped results at 1,000 to avoid counting every match.
+I'd keep the 1,000-result cap to avoid counting every match. I tested a search with a category and two tags on 500,000 generated products. The full page took 110 ms (median of seven runs on Postgres 14).
 
-## How I checked the AI's advice
+I'd check slow filters on real data before adding more indexes. In one test on Postgres 17, I tagged only the last 3,000 products in alphabetical order. Filtering took 1.9 seconds because Postgres scanned almost the entire name index.
 
-The AI said filtering by multiple tags required one subquery per tag. I tried `GROUP BY` too. Both worked. For two common tags, `GROUP BY` took 447 ms and one `EXISTS` per tag took 3 ms, so I kept `EXISTS`.
+## Where the AI was wrong or I overruled it
 
-## At 500,000 products
+- The AI suggested hiding partial matches whenever a product matched every word. I kept partial matches in the same list so users could see alternatives.
+- We first grouped results by whether they matched every word. That gave poor results when all matches were partial, so I switched to counting matched words.
+- The AI said each tag needed a subquery. I found that `GROUP BY` also worked. I kept one `EXISTS` per tag because it took 3 ms for two common tags against 447 ms with `GROUP BY`.
+- The AI timed only part of the search and underestimated the cost of fuzzy matching. I also turned down its suggestion to maintain a separate spelling dictionary.
+- I replaced the AI's raw SQL for removing duplicate words with Python. It's easier to follow, though singular and plural forms can now count separately.
+- The original tests still passed when the ID tie-breaker was removed. I added checks for stable ordering across pages.
+- After I renamed a product, the seed command added it again under its old name. I now load samples only when the catalog is empty.
 
-I'd keep this design. With generated data on Postgres 14, a common word took 80 ms and a search with a category and two tags took 110 ms. I timed the whole page on my laptop and took the median of seven runs with a warm cache.
+## What I left out and how long I spent
 
-I'd check how tags are distributed in a real catalog. In one test on Postgres 17, I sorted the products by name and tagged the last 3,000. Filtering by that tag took 1.9 seconds because Postgres scanned almost the entire name index.
-
-## What I left out
-
-I skipped typo correction, synonyms and autocomplete. Sizes have to match exactly, so `12-2` won't find `12/2`.
+I skipped typo correction, synonyms and autocomplete. I kept categories and tags as filters only.
 
 I spent about three hours on the assignment.
