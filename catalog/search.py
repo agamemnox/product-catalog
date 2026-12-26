@@ -9,9 +9,8 @@ from django.db.models import Case, Exists, F, OuterRef, When
 
 from .models import SEARCH_CONFIG, Product
 
-# Split on spaces, and on hyphens and slashes between letters, so that "heavy-duty"
-# also finds "heavy duty". Sizes such as "12-2" and "1/2" stay whole.
-WORD_SEPARATOR = re.compile(r"\s+|(?<=[^\W\d])[-/](?=[^\W\d])")
+# Split on commas, hyphens and slashes between letters. Keep sizes like "12-2" and "1/2".
+WORD_SEPARATOR = re.compile(r"\s+|(?<=[^\W\d])[-,/](?=[^\W\d])")
 
 
 def search_products(query="", category=None, tags=()):

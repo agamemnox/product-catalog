@@ -79,6 +79,7 @@ def test_common_words_do_not_count_as_terms(make_product):
     [
         ("Metal  PIPE metal", ["metal", "pipe"]),
         ("heavy-duty", ["heavy", "duty"]),
+        ("metal,pipe,metal", ["metal", "pipe"]),
         ("indoor/outdoor", ["indoor", "outdoor"]),
         ("12-2 1/2 3.5", ["12-2", "1/2", "3.5"]),
         ("   ", []),
@@ -120,6 +121,15 @@ def test_hyphens_between_words_do_not_matter(make_product, query):
     make_product("Heavy duty cord")
 
     assert len(search_products(query)) == 2
+
+
+@pytest.mark.parametrize("query", ["metal,pipe", "metal, pipe", "metal , pipe"])
+def test_comma_separated_words_match_and_rank_like_spaces(make_product, query):
+    make_product("Pipe")
+    make_product("Metal pipe")
+    make_product("Metal")
+
+    assert names(search_products(query)) == names(search_products("metal pipe"))
 
 
 def test_slashes_between_words_split_the_query(make_product):
